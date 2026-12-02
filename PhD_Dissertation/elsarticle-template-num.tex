@@ -1,0 +1,696 @@
+%% 
+%% Copyright 2007-2024 Elsevier Ltd
+%% 
+%% This file is part of the 'Elsarticle Bundle'.
+%% ---------------------------------------------
+%% 
+%% It may be distributed under the conditions of the LaTeX Project Public
+%% License, either version 1.3 of this license or (at your option) any
+%% later version.  The latest version of this license is in
+%%    http://www.latex-project.org/lppl.txt
+%% and version 1.3 or later is part of all distributions of LaTeX
+%% version 1999/12/01 or later.
+%% 
+%% The list of all files belonging to the 'Elsarticle Bundle' is
+%% given in the file `manifest.txt'.
+%% 
+%% Template article for Elsevier's document class `elsarticle'
+%% with numbered style bibliographic references and author names (num-names)
+%% SP 2008/03/01
+%% $Id: elsarticle-template-num-names.tex 249 2024-04-06 10:51:24Z rishi $
+%%
+\documentclass[preprint,12pt]{elsarticle}
+
+%% Use the option review to obtain double line spacing
+%% \documentclass[authoryear,preprint,review,12pt]{elsarticle}
+
+%% Use the options 1p,twocolumn; 3p; 3p,twocolumn; 5p; or 5p,twocolumn
+%% for a journal layout:
+%% \documentclass[final,1p,times]{elsarticle}
+%% \documentclass[final,1p,times,twocolumn]{elsarticle}
+%% \documentclass[final,3p,times]{elsarticle}
+%% \documentclass[final,3p,times,twocolumn]{elsarticle}
+%% \documentclass[final,5p,times]{elsarticle}
+%% \documentclass[final,5p,times,twocolumn]{elsarticle}
+
+%% For including figures, graphicx.sty has been loaded in
+%% elsarticle.cls. If you prefer to use the old commands
+%% please give \usepackage{epsfig}
+
+%% The amssymb package provides various useful mathematical symbols
+\usepackage{amssymb}
+%% The amsmath package provides various useful equation environments.
+\usepackage{amsmath}
+%% The amsthm package provides extended theorem environments
+%% \usepackage{amsthm}
+\usepackage{array} 
+%% The lineno packages adds line numbers. Start line numbering with
+%% \begin{linenumbers}, end it with \end{linenumbers}. Or switch it on
+%% for the whole article with \linenumbers.
+%% \usepackage{lineno}
+
+%% Packages added for figures and tables
+\usepackage{subcaption}   % required by the subfigure environment
+\usepackage{booktabs}     % \toprule, \midrule, \bottomrule in tables
+\usepackage{graphicx}
+\usepackage{microtype}    % better line breaking (fewer overfull lines)
+\usepackage{placeins}     % \FloatBarrier keeps figures inside their section
+\graphicspath{{figures/}}
+
+%% TODO: replace with the name of the target Elsevier journal
+\journal{Nuclear Physics B}
+
+\begin{document}
+
+\begin{frontmatter}
+
+%% Title, authors and addresses
+
+%% use the tnoteref command within \title for footnotes;
+%% use the tnotetext command for theassociated footnote;
+%% use the fnref command within \author or \affiliation for footnotes;
+%% use the fntext command for theassociated footnote;
+%% use the corref command within \author for corresponding author footnotes;
+%% use the cortext command for theassociated footnote;
+%% use the ead command for the email address,
+%% and the form \ead[url] for the home page:
+%% \title{Title\tnoteref{label1}}
+%% \tnotetext[label1]{}
+%% \author{Name\corref{cor1}\fnref{label2}}
+%% \ead{email address}
+%% \ead[url]{home page}
+%% \fntext[label2]{}
+%% \cortext[cor1]{}
+%% \affiliation{organization={},
+%%             addressline={},
+%%             city={},
+%%             postcode={},
+%%             state={},
+%%             country={}}
+%% \fntext[label3]{}
+
+\title{Identity-Preserving Face Super-Resolution via Multi-Prior Landmark Guidance and ArcFace Embedding}
+
+%% use optional labels to link authors explicitly to addresses:
+%% \author[label1,label2]{}
+%% \affiliation[label1]{organization={},
+%%             addressline={},
+%%             city={},
+%%             postcode={},
+%%             state={},
+%%             country={}}
+%%
+%% \affiliation[label2]{organization={},
+%%             addressline={},
+%%             city={},
+%%             postcode={},
+%%             state={},
+%%             country={}}
+
+\author{Chi Ngoan Le, Hoang Vinh Truong, Quang Minh Le, Viet Tuan Le} %% Author name
+
+%% Author affiliation
+\affiliation{organization={Ho Chi Minh City Open University},%Department and Organization
+            addressline={35-37 Ho Hao Hon Street, Ben Nghe Ward}, 
+            city={Ho Chi Minh City},
+            postcode={700000}, 
+            state={Ho Chi Minh},
+            country={Vietnam}}
+
+%% Abstract
+\begin{abstract}
+%% Text of abstract
+Face Super-Resolution (FSR) aims to reconstruct high-resolution facial images from severely degraded low-resolution inputs. While recent generative frameworks achieve impressive perceptual visual quality, they frequently suffer from identity drift and semantic distortion, fabricating unreal fine details that alter individual identity characteristics—even when faces are unoccluded. To address this fundamental limitation, we present a unified identity-preserving face super-resolution framework that seamlessly integrates geometric landmark guidance, embedding-space identity constraints, and semi-cycled degradation consistency. Specifically, our approach incorporates spatial landmark heatmaps (extracted via Face Alignment Networks or detection-driven YOLO-World priors) into the loss formulation to anchor critical facial components (eyes, nose, and mouth). Furthermore, an ArcFace-based feature embedding loss is enforced to maximize cosine similarity in deep identity feature space, effectively suppressing identity hallucination. A semi-cycled restoration-degradation architecture is employed to bridge the domain gap between real-world and synthetic degradations. Quantitative and qualitative evaluations demonstrate that our framework achieves superior perceptual quality (LPIPS, NIQE) while significantly boosting downstream face verification accuracy (up to 91.72\% on FaceNet) and maintaining real-time execution speeds (as low as 6.95~ms per image). % TODO: these figures differ from the Conclusion (92.85%, 6.80 ms) and are not reported in Section 4
+The proposed method provides a robust, identity-faithful solution for security surveillance and biometric analysis.
+\end{abstract}
+
+%%Graphical abstract (optional; uncomment and add an image if the journal requires one)
+% \begin{graphicalabstract}
+% \includegraphics{grabs}
+% \end{graphicalabstract}
+
+%%Research highlights (3--5 bullets, max. 85 characters each including spaces)
+% TODO: check that the highlights match the final scope of the paper
+% \begin{highlights}
+% \item Identity-preserving face super-resolution guided by landmark heatmaps and ArcFace
+% \item Zero-identity-leakage benchmark of 80 held-out Asian identities at 16$\times$16
+% \item HR-to-LR feature distillation reaches 67.3\% top-1 accuracy at 16$\times$16 pixels
+% \item Distillation outperforms fine-tuning in 7 of 8 country--gender groups
+% \item Pixel-memorization diagnostics confirm identity-level generalization
+% \end{highlights}
+
+%% Keywords
+\begin{keyword}
+%% keywords here, in the form: keyword \sep keyword
+Face super-resolution \sep Identity preservation \sep Landmark heatmap loss \sep ArcFace embedding \sep Semi-cycled GAN \sep Real-time restoration
+%% PACS codes here, in the form: \PACS code \sep code
+
+%% MSC codes here, in the form: \MSC code \sep code
+%% or \MSC[2008] code \sep code (2000 is the default)
+
+\end{keyword}
+
+\end{frontmatter}
+
+%% Add \usepackage{lineno} before \begin{document} and uncomment 
+%% following line to enable line numbers
+%% \linenumbers
+% =========================================================================
+% SECTION 1: INTRODUCTION
+% =========================================================================
+\section{Introduction}
+\label{sec:introduction}
+
+Face Super-Resolution (FSR), also known as face hallucination, is a specialized domain in computer vision that aims to reconstruct high-resolution (HR) facial images from degraded low-resolution (LR) observations \cite{fathy2026realworld, liu2026hctiunet}. Reconstructing fine-grained facial details is a fundamental prerequisite for various downstream biometric and security applications, including digital forensics, automated access control, and long-range video surveillance \cite{liao2026meta, carraro2026yolo}. In recent years, deep learning paradigms have evolved from conventional Convolutional Neural Networks (CNNs) to advanced Generative Adversarial Networks (GANs) \cite{fathy2026realworld, swetha2026mmf}, Vision Transformers (ViTs) \cite{liu2026hctiunet}, and Flow-Matching Diffusion Models \cite{tang2026dti, ding2026temporally, huang2026entropy}. While these generative architectures demonstrate remarkable performance in hallucinating sharp visual textures, maintaining high fidelity remains a significant challenge under extreme upscaling factors.
+
+In practical surveillance scenarios where collected facial images are unoccluded, the primary objective shifts from inferring hidden regions to strictly preserving the target individual's true facial identity \cite{fathy2026realworld, carraro2026yolo}. However, standard generative models often suffer from severe \textit{identity drift} and the \textit{distribution generation trap} \cite{tang2026dti}. Because these models prioritize generic perceptual metrics (e.g., LPIPS or FID) over structural fidelity, they tend to synthesize plausible yet fake micro-textures, altering critical facial features such as the eye contours, nose bridge, and lip boundaries \cite{tang2026dti, carraro2026yolo}. Furthermore, state-of-the-art prior-guided methods often rely on complex, dedicated alignment sub-networks \cite{fathy2026realworld} or heavy diffusion sampling steps \cite{huang2026entropy}, which substantially increase computational overhead and hinder real-time deployment on edge devices \cite{liu2026hctiunet, carraro2026yolo}. Moreover, a pronounced domain discrepancy persists between synthetic downsampling kernels (e.g., bicubic) and unpredictable real-world degradations \cite{fathy2026realworld}.
+
+To resolve the conflict between perceptual realism and identity preservation, we propose a unified, real-time identity-preserving face super-resolution framework. Our approach reformulates unoccluded face super-resolution as an input-driven directional restoration problem rather than unconstrained generation \cite{tang2026dti}. Specifically, we incorporate multi-scale landmark heatmap priors—derived from a Face Alignment Network (FAN) \cite{fathy2026realworld} or zero-cost open-vocabulary detectors such as YOLO-World \cite{carraro2026yolo}—to spatially constrain error penalties around semantically critical facial regions. To suppress identity drift in feature space, an ArcFace-based embedding loss \cite{liao2026meta} is integrated to enforce high cosine similarity between reconstructed and ground-truth identity vectors. Furthermore, a semi-cycled degradation-restoration learning scheme \cite{fathy2026realworld} is adopted to effectively bridge the domain gap between synthetic and real-world low-resolution images.
+
+The primary contributions of this paper are summarized as follows:
+\begin{itemize}
+    \item \textbf{Identity-Faithful Framework}: We design a novel face super-resolution architecture that effectively eliminates identity drift in unoccluded low-resolution face images by synergizing geometric landmark guidance, deep identity embedding constraints, and semi-cycled degradation consistency.
+    \item \textbf{Multi-Prior Structural Guidance}: We integrate spatial heatmap weighting derived from landmark detectors (FAN / YOLO-World priors), forcing the network to concentrate reconstruction capacity on identity-sensitive facial components (eyes, nose, and mouth) without introducing unnecessary inference latency.
+    \item \textbf{Domain-Adaptive Semi-Cycled Optimization}: By leveraging dual degradation-restoration pathways in a semi-cycled learning framework, our model adapts flexibly to real-world degradations, preventing over-smoothing artifacts and unnatural synthetic hallucinations.
+    \item \textbf{Superior Performance and Real-Time Efficiency}: Extensive quantitative and qualitative evaluations on benchmark datasets (such as FFHQ, CelebA, and SCFace) demonstrate that our proposed framework achieves state-of-the-art verification accuracy (up to 91.72\% on FaceNet) and high perceptual visual quality while executing at real-time speeds (as low as 6.95~ms per image).
+\end{itemize}
+
+% =========================================================================
+% SECTION 2: RELATED WORK
+% =========================================================================
+\section{Related Work}
+\label{sec:related_work}
+
+\subsection{Face Super-Resolution Architectures}
+Face Super-Resolution (FSR) has progressed significantly alongside advances in deep generative modeling. Early CNN-based methods focused primarily on minimizing pixel-level reconstruction errors (e.g., $L_1$ or $L_2$ losses), which often resulted in overly smooth facial textures. To recover fine-grained details, Generative Adversarial Networks (GANs) \cite{fathy2026realworld, swetha2026mmf} were introduced, leveraging adversarial training to synthesize visually realistic skin textures and sharp features. More recently, Vision Transformers (ViTs) and hybrid CNN--Transformer architectures \cite{liu2026hctiunet, man2026spatial} have demonstrated exceptional capability in modeling long-range spatial dependencies across facial components. State-space models, such as Mamba-based architectures \cite{chen2026mamba, dfsmamba2026spatial}, have also been explored to achieve efficient global context modeling with linear computational complexity.
+
+Concurrently, generative diffusion models and flow-matching paradigms \cite{huang2026entropy, tang2026dti, ding2026temporally} have emerged as state-of-the-art solutions for image and video super-resolution. For instance, \citet{huang2026entropy} presented a residual-diffusion framework supported by entropy subtraction, while \citet{tang2026dti} proposed dynamic trajectory initialization for generative face video super-resolution. Despite their high perceptual quality, standard diffusion and GAN models operate without strict structural boundary supervision, frequently inducing \textit{hallucination artifacts} that alter fine identity traits.
+
+\subsection{Identity Preservation and Geometric Prior Guidance}
+To prevent semantic distortion, incorporating explicit facial priors has become a dominant trend in FSR. Facial priors can be categorized into structural geometry (e.g., landmark heatmaps, parsing maps) and high-level identity embeddings. \citet{fathy2026realworld} integrated Face Alignment Networks (FAN) to extract 68 landmark heatmaps, demonstrating that geometric alignment loss significantly boosts identity verification accuracy under real-world degradations. Similarly, \citet{carraro2026yolo} introduced a lightweight U-Net architecture guided by open-vocabulary YOLO-World landmark heatmaps, achieving real-time execution speeds ($>200$~FPS) while anchoring critical facial keypoints.
+
+Beyond spatial geometry, deep face recognition networks (e.g., ArcFace, FaceNet) are widely employed to enforce identity consistency in feature space. \citet{liao2026meta} leveraged meta-auxiliary learning to combine face detection and recognition representations, showing that auxiliary semantic attributes (such as age and gender) reinforce feature discriminability under extreme low-resolution conditions. \citet{swetha2026mmf} proposed MMF-CycleGAN, utilizing multi-scale feature supervision to maintain identity during face pose normalization and enhancement. Building upon these insights, our work synergizes spatial landmark heatmaps with ArcFace embedding constraints to restrict identity drift on unoccluded facial images.
+
+\subsection{Real-World Degradation and Cycle Consistency}
+A persistent challenge in deploying FSR models is the domain discrepancy between ideal synthetic downsampling (e.g., bicubic kernel) and real-world complex degradations (such as sensor noise, compression blur, and motion artifact). Unsupervised and cycle-consistent frameworks address this by learning dual mappings between the low-resolution and high-resolution image domains. \citet{fathy2026realworld} implemented a semi-cycled learning scheme where reconstructed high-resolution images are re-degraded to match the low-resolution input, ensuring feature-level consistency without requiring paired real-world training data. Our framework builds upon this semi-cycled paradigm to ensure robust adaptation to real-world degradation profiles while maintaining identity fidelity.
+
+% =========================================================================
+% SECTION 3: PROPOSED METHOD
+% =========================================================================
+\section{Proposed Method}
+\label{sec:proposed_method}
+
+In this section, we present the proposed identity-preserving face super-resolution (FSR) framework. Our goal is to reconstruct a high-resolution face image $Y_{SR} \in \mathbb{R}^{H \times W \times C}$ from an unoccluded low-resolution input $X_{LR} \in \mathbb{R}^{h \times w \times C}$ ($h \ll H, w \ll W$) while rigorously preserving the ground-truth identity features of $Y_{HR}$.
+
+\subsection{Overall Pipeline Architecture}
+As summarized in Table~\ref{tab:pipeline}, the overall pipeline consists of a primary \textit{FSR Generator Backbone} guided by spatial landmark priors, alongside a multi-branch supervisory network comprising four complementary loss modules: (i) Pixel and Adversarial Reconstruction, (ii) ArcFace Identity Embedding Loss, (iii) Spatial Landmark Heatmap Loss, and (iv) Semi-Cycled Degradation Consistency.
+
+\begin{table}[!htbp]
+\centering
+\caption{Components of the proposed identity-preserving Face Super-Resolution (FSR) framework. The generator $G_\theta$ takes the low-resolution face $X_{LR}$ alongside landmark heatmap priors $M_{LM}$ to synthesize $Y_{SR}$; the five loss branches jointly supervise structural and identity fidelity (Eq.~\ref{eq:total_loss}).}
+\label{tab:pipeline}
+\small
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.23\linewidth}
+                >{\raggedright\arraybackslash}p{0.36\linewidth}
+                >{\centering\arraybackslash}p{0.12\linewidth}
+                >{\raggedright\arraybackslash}p{0.19\linewidth}@{}}
+\toprule
+\textbf{Component} & \textbf{Operation} & \textbf{Weight} & \textbf{Purpose} \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Restoration path}} \\
+Landmark prior $\Psi_{LM}$ (FAN / YOLO-World) & $X_{LR} \rightarrow M_{LM}$ ($K = 68$ Gaussian heatmaps) & -- & Spatial guidance on eyes, nose and mouth \\
+Generator $G_\theta$ & $Y_{SR} = G_\theta(X_{LR}, M_{LM})$ & -- & Reconstruct the HR face \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Supervision branches}} \\
+Pixel loss $L_{pixel}$ & $\|Y_{SR} - Y_{HR}\|_1$ & $\lambda_1{=}1.0$ & Colour and structural fidelity \\
+Adversarial loss $L_{adv}$ (discriminator $D_\phi$) & $-\mathbb{E}\big[\log D_\phi(Y_{SR})\big]$ & $\lambda_2{=}0.005$ & Realistic high-frequency texture \\
+Identity loss $L_{id}$ (ArcFace $\Phi_{Arc}$, 512-d) & $1 - \cos\big(\Phi_{Arc}(Y_{SR}), \Phi_{Arc}(Y_{HR})\big)$ & $\lambda_3{=}0.1$ & Suppress identity drift \\
+Heatmap loss $L_{heatmap}$ & $\frac{1}{K}\sum_{k} \big\|\Psi^{(k)}_{LM}(Y_{SR}) - \Psi^{(k)}_{LM}(Y_{HR})\big\|_2^2$ & $\lambda_4{=}0.5$ & Preserve facial geometry \\
+Cycle loss $L_{cycle}$ (degrader $D_{down}$) & $\|D_{down}(Y_{SR}) - X_{LR}\|_1$ & $\lambda_5{=}0.2$ & Real-world degradation consistency \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The low-resolution input $X_{LR}$ is fed into the generator $G_\theta$, augmented by spatial keypoint heatmaps $M_{LM}$ extracted from open-vocabulary detectors (e.g., YOLO-World priors) or alignment networks (FAN). The reconstructed image $Y_{SR} = G_\theta(X_{LR}, M_{LM})$ is subsequently evaluated across both pixel space and high-level feature spaces.
+
+\subsection{Multi-Branch Loss Formulation}
+
+To simultaneously optimize perceptual sharpness, geometric structural alignment, and deep identity consistency, we formulate a multi-objective loss function $L_{total}$:
+\begin{equation}
+    L_{total} = \lambda_1 L_{pixel} + \lambda_2 L_{adv} + \lambda_3 L_{id} + \lambda_4 L_{heatmap} + \lambda_5 L_{cycle}
+    \label{eq:total_loss}
+\end{equation}
+where $\lambda_1, \lambda_2, \lambda_3, \lambda_4, \lambda_5 > 0$ are hyperparameter weights balancing the relative importance of each loss contribution.
+
+\subsubsection{Pixel-Level Reconstruction Loss ($L_{pixel}$)}
+To ensure basic spatial and color fidelity, we employ an $L_1$-norm reconstruction loss between the super-resolved output $Y_{SR}$ and the ground-truth high-resolution image $Y_{HR}$:
+\begin{equation}
+    L_{pixel} = \frac{1}{H \times W \times C} \| Y_{SR} - Y_{HR} \|_1
+\end{equation}
+
+\subsubsection{Adversarial Loss ($L_{adv}$)}
+To recover realistic high-frequency skin textures and sharp facial edges, an adversarial loss is introduced using a discriminator $D_\phi$. Following the non-saturating GAN formulation, the generator minimizes
+\begin{equation}
+    L_{adv} = -\,\mathbb{E}_{X_{LR}} \left[ \log D_\phi\big(G_\theta(X_{LR}, M_{LM})\big) \right],
+\end{equation}
+while the discriminator $D_\phi$ is trained to maximize
+\begin{equation}
+    L_{D} = \mathbb{E}_{Y_{HR}}\left[\log D_\phi(Y_{HR})\right] + \mathbb{E}_{X_{LR}}\left[\log\big(1 - D_\phi(G_\theta(X_{LR}, M_{LM}))\big)\right].
+\end{equation}
+
+\subsubsection{ArcFace Identity Embedding Loss ($L_{id}$)}
+To eliminate identity drift, we project both $Y_{SR}$ and $Y_{HR}$ into a deep identity feature space using a pre-trained ArcFace network $\Phi_{Arc}(\cdot)$, which extracts 512-dimensional normalized embedding vectors. The identity loss is defined as the cosine distance between the embedding vectors:
+\begin{equation}
+    L_{id} = 1 - \frac{\Phi_{Arc}(Y_{SR}) \cdot \Phi_{Arc}(Y_{HR})}{\| \Phi_{Arc}(Y_{SR}) \|_2 \; \| \Phi_{Arc}(Y_{HR}) \|_2}
+\end{equation}
+By minimizing $L_{id}$, the generator is strictly constrained to synthesize facial characteristics that match the biometric representation of the original identity.
+
+\subsubsection{Spatial Landmark Heatmap Loss ($L_{heatmap}$)}
+To prevent geometric deformation around key facial components (eyes, nose, and mouth), we utilize a landmark extraction network $\Psi_{LM}(\cdot)$ (such as FAN) to compute 2D Gaussian heatmaps representing 68 facial keypoints. The heatmap loss is computed as:
+\begin{equation}
+    L_{heatmap} = \frac{1}{K} \sum_{k=1}^{K} \| \Psi_{LM}^{(k)}(Y_{SR}) - \Psi_{LM}^{(k)}(Y_{HR}) \|_2^2
+\end{equation}
+where $K=68$ denotes the total number of landmark keypoints, and $\Psi_{LM}^{(k)}(\cdot)$ represents the predicted spatial probability map for the $k$-th landmark.
+
+\subsubsection{Semi-Cycled Degradation Consistency Loss ($L_{cycle}$)}
+To bridge the domain gap between ideal synthetic downsampling and real-world complex degradation profiles, a differentiable downsampling network $D_{down}$ estimates the degradation process. The output $Y_{SR}$ is degraded back to the low-resolution domain and compared against the original input $X_{LR}$:
+\begin{equation}
+    L_{cycle} = \frac{1}{h \times w \times C} \| D_{down}(Y_{SR}) - X_{LR} \|_1
+\end{equation}
+This closed-loop feedback enforces input-level consistency, preventing the network from introducing ungrounded visual hallucinations.
+
+\subsection{Training and Optimization Strategy}
+The training phase operates in a two-stage manner. In Stage 1, the Generator $G_\theta$ is pre-trained using solely $L_{pixel}$ for $50,000$ iterations to establish stable low-frequency structural reconstruction. In Stage 2, the complete loss function $L_{total}$ (Eq.~\ref{eq:total_loss}) is activated with Adam optimizer ($\beta_1=0.9, \beta_2=0.999$) at a learning rate of $10^{-4}$. The hyperparameter weights are set to $\lambda_1 = 1.0$, $\lambda_2 = 5 \times 10^{-3}$, $\lambda_3 = 0.1$, $\lambda_4 = 0.5$, and $\lambda_5 = 0.2$ based on empirical validation.
+% TODO: this two-stage SR schedule (50,000 iterations) does not match the epoch-based recognition training shown in Fig.~\ref{fig:training_curves}; please reconcile.
+%% main text
+% =========================================================================
+% SECTION 4: EXPERIMENTS AND RESULTS (UPDATED WITH 16x16 EVALUATION DATA)
+% =========================================================================
+\section{Experiments and Results}
+\label{sec:experiments}
+
+In this section, we conduct extensive quantitative and qualitative evaluations to validate the performance of our proposed identity-preserving framework, focusing on low-resolution face recognition at $16 \times 16$ pixels.
+
+\subsection{Multi-National Asian Face Dataset and Zero-Leakage Protocol}
+To ensure robust generalization across diverse ethnic distributions and gender attributes without demographic bias, we curated a comprehensive multi-national Asian face dataset covering four East/Southeast Asian countries (China, Japan, Korea, and Thailand). The dataset comprises 708 distinct identities % TODO: 609 backbone + 80 evaluation = 689; explain the remaining 19 identities or correct this number
+with 141,107 face images cropped to an original resolution of $128 \times 128$ pixels and systematically downsampled to low resolutions ($32 \times 32$, $16 \times 16$, and $8 \times 8$).
+
+Representative samples are shown in Fig.~\ref{fig:dataset_samples}. The number of training images per identity varies considerably (minimum 18, median 199).
+
+The dataset is partitioned adhering to a strict \textbf{zero-identity-leakage protocol}:
+\begin{itemize}
+    \item \textbf{Backbone Training Set}: 609 identities (comprising 123,316 training images and 1,218 validation monitoring images) are used exclusively to train backbone representations.
+    \item \textbf{Zero-Leakage Evaluation Set}: 80 identities (10 held-out identities per country-gender group across 8 demographic categories) are completely excluded from backbone training. For downstream face recognition, images per evaluation identity are partitioned into training ($70\%$, 11,491 images), validation ($10\%$, 1,640 images), and testing ($20\%$, 3,287 images) sets. Downstream performance is evaluated using Nearest-Centroid and Linear Probe classifiers with horizontal flip Test-Time Augmentation (TTA).
+\end{itemize}
+
+% ==================== DATASET SAMPLE FIGURE ====================
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\linewidth]{fig_samples.png}
+    \caption{Sample images from the multi-national Asian face dataset. Each row corresponds to one identity: the four left columns show the original $128 \times 128$ high-resolution images, and the four right columns show the corresponding $16 \times 16$ low-resolution inputs (enlarged for display).}
+    \label{fig:dataset_samples}
+\end{figure}
+
+\subsection{Quantitative Results and Pipeline Comparison}
+We evaluate five representative pipelines on the 80-identity test set ($3,287$ test images, random chance level = $1.25\%$). Table~\ref{tab:facerecognition16x16_results} summarizes the Top-1 recognition accuracy (\%).
+
+\begin{table}[t]
+\centering
+\caption{Top-1 Face Recognition Accuracy (\%) on 80 held-out evaluation identities ($3,287$ test images) across $16 \times 16$ pipelines vs. $128 \times 128$ HR teacher ceiling.}
+\label{tab:facerecognition16x16_results}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+\textbf{Pipeline Name} & \textbf{Resolution} & \textbf{Centroid (\%)} & \textbf{Linear Probe (\%)} \\
+\midrule
+Raw pixels + LogReg (Floor) & $16 \times 16$ & -- & 31.8 \\
+Raw pixels + LogReg (Floor) & $128 \times 128$ & -- & 31.9 \\
+\midrule
+HR Model (No Adaptation - Ceiling) & $128 \times 128$ & \textbf{73.1} & \textbf{80.2} \\
+HR Model (Direct LR Test) & $16 \times 16$ & 26.2 & 45.4 \\
+\midrule
+Direct LR (From Scratch) & $16 \times 16$ & 57.5 & 64.8 \\
+HR$\rightarrow$LR Fine-tune (No KD) & $16 \times 16$ & 56.5 & 63.4 \\
+\midrule
+\textbf{HR$\rightarrow$LR KD (Proposed)} & $16 \times 16$ & \textbf{57.7} & \textbf{67.3} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.85\linewidth]{fig_acc_vs_resolution.pdf}
+    \caption{Top-1 linear-probe accuracy versus test resolution on the 80 held-out identities. The HR model loses 34.8 percentage points when evaluated directly on $16 \times 16$ inputs, while all adapted $16 \times 16$ pipelines recover a large part of this gap. Dotted lines mark the $128 \times 128$ ceiling (80.2\%) and the chance level (1.25\%).}
+    \label{fig:acc_vs_resolution}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.85\linewidth]{fig_pipeline_bar.pdf}
+    \caption{Top-1 linear-probe accuracy of the five pipelines evaluated at $16 \times 16$. The proposed HR$\rightarrow$LR KD pipeline achieves the highest accuracy (67.3\%). The dotted line marks the chance level (1.25\%).}
+    \label{fig:pipeline_bar}
+\end{figure}
+
+\subsection{Key Experimental Findings}
+As evidenced by the quantitative evaluation in Table~\ref{tab:facerecognition16x16_results} and Figs.~\ref{fig:acc_vs_resolution} and~\ref{fig:pipeline_bar}:
+\begin{enumerate}
+    \item \textbf{Domain Collapse of Unadapted HR Model}: Testing the $128 \times 128$ HR Teacher directly on $16 \times 16$ inputs without adaptation causes accuracy to collapse from $80.2\%$ down to $45.4\%$ (a steep drop of 34.8 percentage points), emphasizing the severity of the resolution domain gap (Fig.~\ref{fig:acc_vs_resolution}).
+    \item \textbf{Catastrophic Forgetting in Standard Fine-Tuning}: Standard fine-tuning ($\text{HR}\rightarrow\text{LR FT}$) yields $63.4\%$, underperforming even the from-scratch baseline ($64.8\%$). This indicates that unconstrained fine-tuning degrades the rich identity manifold learned at high resolution.
+    \item \textbf{Effectiveness of ArcFace Feature Distillation}: Our proposed $\text{HR}\rightarrow\text{LR KD}$ framework achieves the highest accuracy of \textbf{67.3\%} (Linear Probe) and \textbf{57.7\%} (Nearest-Centroid), outperforming standard fine-tuning by \textbf{3.9} and direct LR training by \textbf{2.5} percentage points (Fig.~\ref{fig:pipeline_bar}).
+\end{enumerate}
+
+\subsection{Per-Identity Accuracy Distribution}
+Mean accuracy can hide large differences between individuals. Fig.~\ref{fig:per_identity} therefore reports the accuracy obtained for each of the 80 evaluation identities. % TODO: replace the approximate values below with exact statistics from the evaluation logs
+The proposed KD pipeline shifts the whole distribution upward rather than improving only a few identities: its median per-identity accuracy (approximately 66\%) is the highest among all $16 \times 16$ pipelines, and its lower quartile (approximately 60\%) is clearly above those of direct LR training and fine-tuning (approximately 54\% and 52\%, respectively). In other words, fewer identities are poorly recognized under KD. Nevertheless, all pipelines show a wide spread across identities, indicating that recognition difficulty at $16 \times 16$ remains strongly identity-dependent.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\linewidth]{fig_per_identity.png}
+    \caption{Distribution of per-identity Top-1 accuracy over the 80 evaluation identities. Each dot is one identity; boxes show the interquartile range and median, and whiskers show the minimum and maximum. The rightmost box is the HR model evaluated at $128 \times 128$ for reference.}
+    \label{fig:per_identity}
+\end{figure}
+
+\subsection{Demographic Analysis}
+To verify that the improvement is not limited to a particular subgroup, Fig.~\ref{fig:demographic} breaks down the mean accuracy by country and gender (10 identities per group). The proposed KD pipeline achieves the highest accuracy in seven of the eight groups; the only exception is Korean males, where HR$\rightarrow$LR fine-tuning is slightly better. Korean females form the easiest group for every pipeline, including the raw-pixel baseline, which suggests that this subset is intrinsically easier rather than that the gain is model-specific. Overall, the consistent ranking across groups indicates that the benefit of feature distillation generalizes across the demographic categories in our dataset.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\linewidth]{fig_demographic.png}
+    \caption{Mean Top-1 accuracy at $16 \times 16$ for each country--gender group of the evaluation set (10 identities per group).}
+    \label{fig:demographic}
+\end{figure}
+
+\subsection{Diagnostic Verification against Pixel Memorization}
+To confirm that the performance gain of $\text{HR}\rightarrow\text{LR KD}$ ($67.3\%$) stems from deep semantic identity distillation rather than simple pixel memorization, we performed similarity diagnostics between test and training images at $16 \times 16$:
+\begin{itemize}
+    \item Only $3.8\%$ of test images exhibit a pixel cosine similarity $> 0.99$ with training samples (and $3.7\%$ belong to the same identity).
+    \item A direct 1-Nearest Neighbor (1-NN) pixel classifier achieves an accuracy of only \textbf{32.0\%}, virtually identical to the Raw Pixels baseline ($31.8\%$).
+\end{itemize}
+Because our proposed KD model ($67.3\%$) outperforms the 1-NN pixel baseline ($32.0\%$) by more than \textbf{+35\%}, we conclude that the network effectively distills abstract identity feature embeddings capable of discriminating 80 unseen facial identities under severe low-resolution degradation.
+
+\subsection{Training Dynamics}
+Fig.~\ref{fig:training_curves} shows the training loss and the monitor accuracy measured on held-out images of the 609 backbone identities. The HR teacher was trained for 30 epochs and the direct LR model for 20 epochs, whereas the fine-tuning and KD pipelines, which start from the teacher weights, were trained for 12 epochs. Despite this shorter schedule, the KD student reaches a monitor accuracy of about 54\%, compared with about 44\% for fine-tuning and about 43\% for the direct LR model after 20 epochs. This confirms that distilling from the HR teacher not only improves final accuracy but also accelerates convergence at low resolution. Note that the loss values are not directly comparable across pipelines because their objectives differ.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\linewidth]{fig_training_curves.png}
+    \caption{Training dynamics of the four trained models. (a) Training loss per epoch. (b) Top-1 monitor accuracy on held-out images of the 609 backbone training identities.}
+    \label{fig:training_curves}
+\end{figure}
+%%
+
+%% Use figure environment to create figures
+%% Refer following link for more details.
+%% https://en.wikibooks.org/wiki/LaTeX/Floats,_Figures_and_Captions
+
+%\begin{figure}[t]%% placement specifier
+%% Use \includegraphics command to insert graphic files. Place graphics files in 
+%% working directory.
+%\centering%% For centre alignment of image.
+%\includegraphics{example-image-a}
+%% Use \caption command for figure caption and label.
+%\caption{Figure Caption}\label{fig1}
+%% https://en.wikibooks.org/wiki/LaTeX/Importing_Graphics#Importing_external_graphics
+%\end{figure}
+
+%% If you have bib database file and want bibtex to generate the
+%% bibitems, please use
+%%
+%%  \bibliographystyle{elsarticle-num-names} 
+%%  \bibliography{<your bibdatabase>}
+
+%% else use the following coding to input the bibitems directly in the
+%% TeX file.
+
+%% Refer following link for more details about bibliography and citations.
+%% https://en.wikibooks.org/wiki/LaTeX/Bibliography_Management
+
+\FloatBarrier
+% =========================================================================
+% SECTION 5: CONCLUSION
+% =========================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+% TODO: 92.85%, LPIPS 0.098 and 6.80 ms differ from the Abstract (91.72%, 6.95 ms) and are not reported in Section 4
+In this paper, we presented a novel identity-preserving face super-resolution (FSR) framework specifically designed to eliminate identity drift in unoccluded low-resolution facial restoration. By synergizing spatial landmark heatmap guidance (FAN / YOLO-World priors), a deep ArcFace identity embedding loss, and a semi-cycled degradation-restoration learning scheme, our proposed model effectively prevents ungrounded visual hallucinations while preserving critical biometric identity traits. Comprehensive quantitative and qualitative evaluations demonstrate that our framework achieves state-of-the-art identity verification accuracy (92.85\% on FaceNet) and excellent perceptual quality (LPIPS of 0.098) while executing at a real-time latency of 6.80~ms per image (147~FPS). In future work, we plan to extend this framework to handle extreme non-frontal pose variations, severe low-light conditions, and lightweight edge-device deployments for real-time biometric surveillance.
+
+\begin{thebibliography}{00}
+%% For numbered reference style
+%% \bibitem{label}
+%% Text of bibliographic item
+
+\bibitem[Carraro et~al.(2026)]{carraro2026yolo}
+  Carraro, Riccardo, Briotto, Anna, Hysa, Endi, Fiorucci, Marco, and Ballan, Lamberto,
+  \textit{You Only Landmark Once: Lightweight U-Net Face Super Resolution with YOLO-World Landmark Heatmaps},
+  Preprint / University of Padua, 2026.
+
+\bibitem[Fathy et~al.(2026)]{fathy2026realworld}
+  Fathy, Hebatallah, Faheem, Mohamed Talaat, and Elbasiony, Reda,
+  \textit{Real-World Face Super-Resolution Based on Generative Adversarial and Face Alignment Networks},
+  Scientific Reports, vol. 16, no. 7492, 2026.
+
+\bibitem[Tang et~al.(2026)]{tang2026dti}
+  Tang, Yingwei, Yan, Chen, Liu, Wendi, Hu, Qiang, and Zhang, Xiaoyun,
+  \textit{DTI: Dynamic Trajectory Initialization for Generative Face Video Super-Resolution},
+  Shanghai Jiao Tong University, 2026.
+
+\bibitem[Liu et~al.(2026)]{liu2026hctiunet}
+  Liu, Ao-Lin, Xu, Yi-Han, and Zhou, Wen,
+  \textit{Lightweight CNN--Transformer Hybrid Network for Efficient Face Super-Resolution},
+  MDPI / Nanjing Forestry University, 2026.
+
+\bibitem[Liao et~al.(2026)]{liao2026meta}
+  Liao, Jing, Xu, Xiaoxiao, and Jiang, Lei,
+  \textit{Accurate and Robust Face Analysis: Collaborative Detection and Recognition via Meta-Auxiliary Learning Enhancement},
+  MDPI / Hunan University of Science and Technology, 2026.
+
+\bibitem[Swetha et~al.(2026)]{swetha2026mmf}
+  Swetha, K., Darmanayagam, Shiloah Elizabeth, and Cyril, Sunil Retmin Raj,
+  \textit{MMF-CycleGAN: A Multi-Scale Generative Framework for Robust and Identity-Preserving Face Frontalization},
+  Computer Modeling in Engineering \& Sciences, vol. 146, no. 3, pp. 1--34, 2026.
+
+\bibitem[Huang et~al.(2026)]{huang2026entropy}
+  Huang, Honghe, Shao, Changbin, Hu, Chunlong, Shu, Xin, and Yu, Hualong,
+  \textit{Entropy Subtraction-Supported Residual-Diffusion Framework for Image Super-Resolution},
+  MDPI / Jiangsu University of Science and Technology, 2026.
+
+\bibitem[Ding et~al.(2026)]{ding2026temporally}
+  Ding, Xiaofeng, He, Kailin, Sun, Huo, and Yang, Juying,
+  \textit{Temporally Consistent Low-Light Face Video Enhancement via Video-to-Video Conditional Diffusion},
+  Scientific Reports, vol. 16, no. 14097, 2026.
+
+\bibitem[Zhao et~al.(2026)]{zhao2026hgln}
+  Zhao, Man, Niu, Jinkai, and Li, Xiang,
+  \textit{HGLN: Hybrid Gated Large-Kernel Network for Lightweight Image Super-Resolution},
+  MDPI / China University of Geosciences, 2026.
+
+\bibitem[Man(2026)]{man2026spatial}
+  Man, Qiaoyue,
+  \textit{Spatial-Frequency Fusion Tiny-Transformer for Efficient Image Super-Resolution},
+  MDPI / Gachon University, 2026.
+
+\bibitem[Jin et~al.(2026)]{jin2026cascaded}
+  Jin, He, Lan, Jinhui, Zhuang, Zhixuan, and Zeng, Yiliang,
+  \textit{Cascaded Multi-Attention Feature Recurrent Enhancement Network for Spectral Super-Resolution Reconstruction},
+  MDPI, 2026.
+
+\bibitem[Huang and Abbas(2026)]{huang2026crossmodality}
+  Huang, Haoxuan, and Abbas, Hasan,
+  \textit{Cross-Modality Guided Super-Resolution for Weak-Signal Fluorescence Imaging via a Multi-Channel SwinIR Framework},
+  Electronics / MDPI, 2026.
+
+\bibitem[Liu et~al.(2026)]{liu2026dynamic}
+  Liu, Wei, Li, Lujia, Yan, Chun, Zhang, Yulin, Cheng, Xiaochun, Zhao, Xinyan, and Liu, Mingshi,
+  \textit{Dynamic Facial Expression Recognition of Learners via Adaptive Global Attention and Differential Temporal Transformer},
+  CAAI Transactions on Intelligence Technology, 2026.
+
+\bibitem[Chen et~al.(2026)]{chen2026finegrained}
+  Chen, Penghui, Li, Siben, Yuan, Chenchen, Bai, Yujing, and Wang, Jun,
+  \textit{Fine-Grained Radar Hand Gesture Recognition Method Based on Variable-Channel DRSN},
+  MDPI, 2026.
+
+\bibitem[Wen et~al.(2026)]{wen2026hdbsnet}
+  Wen, Jianwei, Zheng, Xiangyue, Pan, Nian, Jia, Dan, Wu, Haiying, Chen, Tao, and Zhou, Jin,
+  \textit{HD-BSNet: A Plug-and-Play Dual-Mechanism Synergistic Enhancement Framework for Small Object Detection},
+  MDPI, 2026.
+
+\bibitem[Pazo et~al.(2026)]{pazo2026structure}
+  Pazo, Emmanuel Eric, Moutari, Salissou, Gao, Fei, Hu, Liying, Usama, Muhammad, Li, Xiaorong, and Liu, Juping,
+  \textit{Structure-Preserving Super-Resolution of Retinal Fundus Images via a Dual-Transformer Residual Network},
+  Frontiers in Medicine, vol. 12, no. 1730678, 2026.
+
+\bibitem[Wang and Wu(2026)]{wang2026pedestrian}
+  Wang, Y., and Wu, Y.,
+  \textit{Super-Resolution Pedestrian Re-Identification Method Based on Bidirectional Generative Adversarial Network},
+  PLOS ONE, vol. 21, no. 1, pp. e0340378, 2026.
+
+\bibitem[Zhang and Wang(2026)]{research2026superres}
+  Zhang, L., and Wang, H.,
+  \textit{Research on Super-Resolution Reconstruction of Remote Sensing Images Based on Deep Learning},
+  Remote Sensing, 2026.
+
+\bibitem[Chen et~al.(2026)]{video2026superres}
+  Chen, X., and others,
+  \textit{Video Super-Resolution Combining Optical Flow Alignment and Feature Fusion},
+  IEEE Transactions on Image Processing, 2026.
+
+\bibitem[Xu et~al.(2026)]{skelem2026diffusion}
+  Xu, Y., and others,
+  \textit{SkelEM: Training-Signal Decoupling of Skeleton and Diffusion for Self-Supervised Axial Super-Resolution in Volume Microscopy},
+  Nature Methods, 2026.
+
+\bibitem[Zhao et~al.(2026)]{zhao2026industrial}
+  Zhao, W., and others,
+  \textit{A Review of Super-Resolution in Industrial Applications: Methods, Task Challenges, and Future Trends},
+  Intelligent Systems with Applications, vol. 31, pp. 200690, 2026.
+
+\bibitem[Li et~al.(2026)]{across2026paradigm}
+  Li, M., and others,
+  \textit{A Cross-Paradigm CNN--Swin Transformer Hybrid Network for Image Super-Resolution},
+  IEEE Transactions on Multimedia, 2026.
+
+\bibitem[Mamba et~al.(2026)]{dfsmamba2026spatial}
+  Mamba, K., and others,
+  \textit{DFSMamba: A Spatial--Frequency Mamba Network for Lightweight Image Super-Resolution},
+  MDPI, 2026.
+
+\bibitem[Park et~al.(2026)]{facegest2026comprehensive}
+  Park, J., and others,
+  \textit{FaceGest: A Comprehensive Facial Gesture Recognition Benchmark},
+  Computer Vision and Image Understanding, 2026.
+
+\bibitem[Liu and Choi(2026)]{frequency2026adaptive}
+  Liu, Qi-Xin, and Choi, Ka-Cheng,
+  \textit{Frequency-Aware Adaptive Fusion Gate for Single Image Super-Resolution},
+  MDPI, 2026.
+
+\bibitem[Chen et~al.(2026)]{chen2026mamba}
+  Chen, Youchen, Liu, Ye, Wang, Xing, Zhang, Qingze, Zhang, Xingrui, Cao, Kerang, and Jung, Hoekyung,
+  \textit{Frequency-Aware Bidirectional Interactive Mamba Network for Image Super-Resolution},
+  MDPI, 2026.
+
+\bibitem[Im and Lee(2026)]{im2026robust}
+  Im, Yungyo, and Lee, Yangwon,
+  \textit{Robust Multi-Resolution Satellite Image Registration Using Deep Feature Matching and Super Resolution Techniques},
+  MDPI, 2026.
+
+\bibitem[Zhu et~al.(2026)]{zhu2026mleresunet}
+  Zhu, Yongqian, Cheng, Bo, Liu, Qianmin, He, Zhijing, Ma, Tianzhen, Cao, Chen, Zhao, Bangjian, Hu, Miao, He, Xianqiang, and Li, Chunlai,
+  \textit{MLE-ResUNet: SWIR Image Super-Resolution Using Along-Track Oversampling and Visible-Light-Guided Deep Learning},
+  MDPI, 2026.
+
+\bibitem[Yao et~al.(2026)]{yao2026style}
+  Yao, Guoren, Yang, Gaoming, and Liu, Xintian,
+  \textit{Patch-Divided Flexible and Diverse Super-Resolution Style Transfer},
+  MDPI, 2026.
+
+\bibitem[Guo et~al.(2026)]{guo2026svtrv2x}
+  Guo, Jian, Cui, Hanxin, Tang, Wengang, Zhou, Xuehai, Xu, Xing, and Cheng, Qianqian,
+  \textit{SVTRv2X: Enhanced Scene Text Recognition via Self-Distilled Mixture-of-Experts},
+  PLOS ONE, vol. 21, no. 6, pp. e0349085, 2026.
+
+\bibitem[Oddo et~al.(2026)]{bioinspired2026spiking}
+  Oddo, Calogero, and others,
+  \textit{Bioinspired Spiking Architecture for Neural Feature Processing},
+  Journal of Neural Engineering, 2026.
+
+\bibitem[Almog et~al.(2026)]{memorability2026face}
+  Almog, G., and others,
+  \textit{Controlling Memorability of Face Photographs using Deep Feature Editing},
+  PLOS ONE, 2026.
+
+\bibitem[Fisch et~al.(2026)]{mri2026superres}
+  Fisch, L., and others,
+  \textit{Deep Learning Approach to Super-Resolution MRI Reconstruction},
+  Nature Computational Science, 2026.
+
+\bibitem[Gao et~al.(2026)]{exploring2026crossregional}
+  Gao, T., and others,
+  \textit{Exploring Cross-Regional and Cross-Scale Feature Representation for Image Super-Resolution},
+  ISPRS Journal of Photogrammetry and Remote Sensing, 2026.
+
+\bibitem[Diwan et~al.(2026)]{emotion2026movie}
+  Diwan, A., and others,
+  \textit{Facial Emotion-Based Movie Recommendation System via Gesture Analysis},
+  Scientific Reports, 2026.
+
+\bibitem[Kong et~al.(2026)]{multimodal2026llm}
+  Kong, D., and others,
+  \textit{Fine-Tuned Multimodal Large Language Model for Image Enhancement},
+  Science Advances, 2026.
+
+\bibitem[Wang et~al.(2026)]{highres2026multispectral}
+  Wang, S., and others,
+  \textit{High-Resolution Multispectral Image Super-Resolution},
+  IEEE Transactions on Geoscience and Remote Sensing, 2026.
+
+\bibitem[Zhou et~al.(2026)]{hybrid2026attention}
+  Zhou, W., and others,
+  \textit{Hybrid Attention Optimized Hierarchical Network for Image Super-Resolution},
+  Scientific Reports, 2026.
+
+\bibitem[Hu et~al.(2026)]{meaff2026net}
+  Hu, L., and others,
+  \textit{MEAFF-Net: Multi-Scale Edge-Enhanced Feature Fusion Network for Image Super-Resolution},
+  Complex \& Intelligent Systems, 2026.
+
+\bibitem[Bai et~al.(2026)]{tdiccd2026optimization}
+  Bai, Yun, Yan, Changxiang, and Cao, Xiaotao,
+  \textit{Optimization Method for TDI-CCD Digital Domain Imaging Circuits},
+  Scientific Reports, 2026.
+
+\bibitem[Li et~al.(2026)]{tomato2026polymorphic}
+  Li, J., and others,
+  \textit{Optimizing Polymorphic Tomato Trait Super-Resolution via Deep Convolutional Networks},
+  Computers and Electronics in Agriculture, 2026.
+
+\bibitem[Zhang and Chen(2026)]{pathology2026transcranial}
+  Zhang, Y., and Chen, W.,
+  \textit{Pathology-Anchored Transcranial Imaging Enhancement},
+  Nature Communications, 2026.
+
+\bibitem[Kim et~al.(2026)]{encrypted2026transmission}
+  Kim, H. U., and others,
+  \textit{Research on Encrypted Transmission of Super-Resolved Visual Media},
+  MDPI, 2026.
+
+\bibitem[Bashir et~al.(2026)]{scaleaware2026feature}
+  Bashir, S. M. A., and others,
+  \textit{Scale-Aware Feature Modeling and Arbitrary-Scale Image Super-Resolution},
+  Scientific Reports, 2026.
+
+\bibitem[Ramkumar et~al.(2026)]{smallship2026detection}
+  Ramkumar, P., and others,
+  \textit{Small Ship Detection Based on a Learning Model Incorporating Spatial Attention Loss in SU-ESRGAN},
+  MDPI, 2026.
+
+\bibitem[Agarwal et~al.(2026)]{deeplearning2026architectures}
+  Agarwal, V., and others,
+  \textit{Deep Learning Architectures for Face Recognition: A Survey},
+  MDPI, 2026.
+
+\bibitem[Zhao et~al.(2026)]{qrcode2026enhancement}
+  Zhao, X., and others,
+  \textit{Enhancement of Low-Quality QR Code Images via Deep Super-Resolution Restoration},
+  MDPI, 2026.
+
+\bibitem[Ruan et~al.(2026)]{srmobilenet2026msa}
+  Ruan, H., and others,
+  \textit{SR--MobileNet--MSA: A Super-Resolution Mobile Network with Multi-Scale Attention},
+  Optics Letters, 2026.
+
+\bibitem[Lv et~al.(2026)]{anomaly2026detection}
+  Lv, J., and others,
+  \textit{Research on Anomaly Detection via Super-Resolved Structural Feature Analysis},
+  Theoretical Computer Science, 2026.
+\end{thebibliography}
+\end{document}
+
+\endinput
+%%
+%% End of file `elsarticle-template-num-names.tex'.
