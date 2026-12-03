@@ -1,3 +1,3 @@
 # Dissertation
 Dr. Truong Hoang Vinh
-Dr. Le Viet Tuan
+Dr. Le Quang Minh
