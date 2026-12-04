@@ -104,7 +104,17 @@ The Abstract and Conclusion now report the centroid result alongside the probe r
 - **Fig. 1.** It now shows a **blurred** version of the samples by default (`\consentconfirmedfalse`), and the caption says the faces are blurred for privacy. The original figure is shown only when the authors switch `\consentconfirmedtrue` after documenting consent or a licence.
 - **Statements.** The Ethics and Data availability statements are structured according to CVIU's research-data Option C (deposit, or explain why sharing is not possible).
 
-**[AUTHOR ACTION — blocking]** Give the image source, licence or terms of use, consent and ethics-approval status, and decide what data can be shared. Without this the paper cannot be accepted.
+**Update.** The authors confirmed how the data were obtained, and the statements now say so:
+- The images were collected by the authors from publicly accessible web pages and show public figures.
+- No licence is held, and no consent was obtained.
+- The images are used only for non-commercial research and are not redistributed.
+
+Accordingly, the Data availability statement explains why the images cannot be shared and offers the code (public), plus the split files and model weights on request. The Ethics statement also adds a paragraph on the risk of misuse. Fig. 1 stays blurred.
+
+**[AUTHOR ACTION — blocking]**
+- Whether an ethics committee or the university was consulted, or an approval number.
+- Confirmation that all identities are public figures.
+- What will be shared.
 
 ---
 

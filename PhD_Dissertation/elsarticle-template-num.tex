@@ -62,9 +62,9 @@
 
 \title [mode = title]{Cross-Resolution Feature Distillation for Face Recognition at $16\times16$ Pixels: An Identity-Disjoint Study}
 
-\author[1]{Chi Ngoan Le}[orcid=0000-0000-0000-0000] % AUTHOR CHECK: real ORCID
+\author[1]{Chi Ngoan Le}[orcid=0009-0003-2955-3303]
 \cormark[1]
-\ead{author@example.com} % AUTHOR CHECK: real e-mail of the corresponding author
+\ead{ngoanlc.25ai@ou.edu.vn}
 \author[1]{Hoang Vinh Truong}
 \author[1]{Quang Minh Le}
 \author[1]{Viet Tuan Le}
@@ -228,7 +228,7 @@ Thailand & Female & 99  & 20,507 \\
 \end{table}
 
 \paragraph{Collection and curation}
-\authorcheck{Describe the source of the images, the licence or terms of use, whether consent was obtained, and whether ethics approval was required or obtained (reviewer N8). Describe the face detector and alignment used to produce the $128\times128$ crops, and whether duplicates were removed during curation.} Faces are stored as $128\times128$ crops. The $16\times16$ inputs are generated from these crops with PIL bicubic resizing, which applies an antialiasing filter when downsampling, so every LR image is produced in the same way. This paper reports results at $16\times16$; the same pipeline can produce $8\times8$ and $32\times32$ inputs \authorcheck{add these results if available}. Because the LR images are produced synthetically, the results do not cover real-world degradations such as sensor noise, motion blur or compression (Section~\ref{sec:limitations}).
+The images were collected by the authors from publicly accessible web pages and show public figures \authorcheck{confirm that all identities are public figures, e.g.\ actors, singers and other entertainers}. The authors hold no licence to the images, and the people shown were not asked for consent; the images are used only for this non-commercial research, are not redistributed, and are shown only in blurred form (Fig.~\ref{fig:dataset_samples}; see the Ethics statement). \authorcheck{Describe the face detector and alignment used to produce the $128\times128$ crops, and whether duplicates were removed during curation.} Faces are stored as $128\times128$ crops. The $16\times16$ inputs are generated from these crops with PIL bicubic resizing, which applies an antialiasing filter when downsampling, so every LR image is produced in the same way. This paper reports results at $16\times16$; the same pipeline can produce $8\times8$ and $32\times32$ inputs \authorcheck{add these results if available}. Because the LR images are produced synthetically, the results do not cover real-world degradations such as sensor noise, motion blur or compression (Section~\ref{sec:limitations}).
 
 Fig.~\ref{fig:dataset_samples} shows representative samples. The number of training images per identity varies considerably (minimum 18, median 199).
 
@@ -438,10 +438,10 @@ The authors declare that they have no known competing financial interests or per
 \section*{Data availability}
 %% CVIU applies Option C of Elsevier's research data guidelines: deposit the
 %% data in a repository and link it, or explain why it cannot be shared.
-\authorcheck{Either give the repository link for the data, identity lists, code and trained models, or explain why the face images cannot be shared (e.g.\ copyright or consent of the people shown) and what can be shared instead (identity lists, download scripts, code, trained models).}
+The face images were collected from the web; their copyright belongs to the original owners, and the people shown did not consent to redistribution. The images therefore cannot be shared. The experiment notebook and analysis code are available at https://github.com/ngoanlc25ai/Dissertation (folder \texttt{experiments}). The split files (image identifiers with their identity, country, gender and split) and the trained model weights are available from the corresponding author on reasonable request for research purposes. \authorcheck{Confirm what you are willing to share: the list of identity names, the split files, the trained weights.}
 
 \section*{Ethics statement}
-\authorcheck{State the source of the face images, the licence or terms of use, whether consent was obtained from the people shown, and whether approval from an ethics committee was required or obtained (reviewer N8). If the right to publish the original sample images is confirmed, set \textbackslash consentconfirmedtrue to show Fig.~1 unblurred.}
+This study uses face images of public figures that the authors collected from publicly accessible web pages. No new data were collected from human participants, and the people shown were not contacted and did not give consent for this use. \authorcheck{State whether an ethics committee or the university was consulted: e.g.\ ``The study was not reviewed by an ethics committee because Ho Chi Minh City Open University does not require ethics review for research on publicly available images'', or give the approval number.} To limit privacy risks, the images are stored only by the authors and used only for this non-commercial research; they are not redistributed, the identities of the people are not reported, and the sample faces in Fig.~\ref{fig:dataset_samples} are blurred. Face recognition from low-resolution surveillance images can be misused for unlawful identification and tracking of people; the methods studied here should only be deployed in compliance with applicable law and with appropriate oversight.
 
 \section*{Funding}
 \authorcheck{Funding sources and grant numbers, or: This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.}
