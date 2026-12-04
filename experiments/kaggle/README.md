@@ -22,7 +22,7 @@ This was checked on synthetic data, where the original and the round-3 notebook 
 | `eval_pixels16.npy`: 16×16 pixels of the evaluation images, used by the near-duplicate analysis. | N2.5, N5 |
 | `RUN_PLAN['kd_rand']`: distillation from random initialisation (20 epochs). | N4 |
 | `RUN_PLAN['direct42']`: direct LR training for 42 epochs (compute-matched). | N4 |
-| `RUN_PLAN['kd_beta']`: distillation with other weights β, e.g. `[0.5, 1, 2]` (the paper uses β = 4). | N4, question 3 |
+| `RUN_PLAN['kd_beta']`: distillation with other weights β, e.g. `[1, 2, 8]` (the paper uses β = 4). | N4, question 3 |
 
 ## Suggested Kaggle sessions
 
