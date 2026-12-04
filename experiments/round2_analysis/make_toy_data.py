@@ -29,7 +29,7 @@ with open(os.path.join(root, "groups.csv"), "w", newline="") as f:
 
 labels = {s: np.repeat(np.arange(n_id), n) for s, n in counts.items()}
 os.makedirs(os.path.join(root, "pixels"), exist_ok=True)
-for s in ("train", "test"):
+for s in ("train", "val", "test"):
     px = rng.integers(0, 255, size=(len(labels[s]), 16, 16, 3), dtype=np.uint8)
     np.save(os.path.join(root, "pixels", f"{s}_lr16.npy"), px)
 
