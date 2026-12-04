@@ -1,5 +1,7 @@
 # Round 2 experiments: what to run and how to analyse it
 
+> **Update (round 3).** The authors' experiment notebook is now in `experiments/kaggle/`. Its results folders can be converted directly with `from_kaggle.py`, and `analyze.py` uses the notebook's own classifier and near-duplicate protocols. It reproduces the notebook's accuracy table exactly. Section 3 below is answered by the notebook and has been filled into the manuscript.
+
 This folder lists the experiments requested by Reviewer 1 in `PhD_Dissertation/Review/Review_Report_Round2.md` and provides `analyze.py`, which turns saved embeddings into every table the revision needs.
 
 The training code for the teacher and student is not in this repository, so the training runs must be done with the authors' own code. `analyze.py` only needs the **embeddings** that each trained backbone produces for the 80 evaluation identities.

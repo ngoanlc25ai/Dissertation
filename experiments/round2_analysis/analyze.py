@@ -17,7 +17,7 @@ Expected input layout (one folder per pipeline and seed):
   DATA_ROOT/
     groups.csv                      identity,country,gender  (80 evaluation identities)
     pixels/                         optional, for the near-duplicate analysis (N5)
-      train_lr16.npy                (N_train, 16, 16, 3) uint8, same order as the embeddings
+      train_lr16.npy, val_lr16.npy  (N, 16, 16, 3) uint8, same order as the embeddings
       test_lr16.npy                 (N_test, 16, 16, 3)
     <pipeline>/seed<k>/
       train_emb.npy  val_emb.npy  test_emb.npy        (N, d) float, flip-TTA already applied
@@ -27,6 +27,10 @@ Pipelines are the folder names, e.g. raw16, hr_direct16, direct_lr, finetune, kd
 hr_teacher128, kd_beta0, kd_randinit, direct_lr_42ep.
 Within one seed, all pipelines must use the same image order in each split
 (required for the paired McNemar test).
+
+The classifier and near-duplicate protocols reproduce the Kaggle notebook
+(cells 8 and 8b), so a single-seed run reproduces the numbers in Table 3.
+Use from_kaggle.py to convert the notebook's results folder into this layout.
 
 Usage:
   python analyze.py DATA_ROOT --ours kd --out results/
@@ -40,30 +44,38 @@ from collections import defaultdict
 import numpy as np
 from scipy.stats import binom
 from sklearn.linear_model import LogisticRegression
-from sklearn.preprocessing import normalize
+from sklearn.preprocessing import StandardScaler, normalize
 
-C_GRID = [0.01, 0.1, 1.0, 10.0, 100.0]  # same grid for every pipeline (N3)
+C_GRID = [0.01, 0.1, 1.0, 10.0]  # same grid as the Kaggle notebook, used for every pipeline (N3)
 
 
 # ----------------------------------------------------------------------------- classifiers
 def centroid_predict(tr_x, tr_y, te_x):
+    """Centroids from the fit images (train + val), cosine similarity, as in the notebook."""
     tr_x, te_x = normalize(tr_x), normalize(te_x)
     classes = np.unique(tr_y)
     cents = normalize(np.stack([tr_x[tr_y == c].mean(0) for c in classes]))
     return classes[np.argmax(te_x @ cents.T, axis=1)]
 
 
-def linear_probe_predict(tr_x, tr_y, va_x, va_y, te_x, seed):
-    """Choose C on the validation split, refit on train, predict test."""
-    tr_x, va_x, te_x = normalize(tr_x), normalize(va_x), normalize(te_x)
+def linear_probe_predict(tr_x, tr_y, va_x, va_y, te_x, seed, standardize=False, fit_order=None):
+    """Notebook protocol: choose C on val, then refit on train + val and predict test.
+    Embeddings are used as given (the notebook already L2-normalises them after flip TTA);
+    raw-pixel PCA features are standardised with statistics from the train split."""
+    if standardize:
+        sc = StandardScaler().fit(tr_x)
+        tr_x, va_x, te_x = sc.transform(tr_x), sc.transform(va_x), sc.transform(te_x)
     best_c, best_acc = None, -1.0
     for c in C_GRID:
-        clf = LogisticRegression(C=c, max_iter=5000, random_state=seed)
+        clf = LogisticRegression(C=c, max_iter=3000)
         clf.fit(tr_x, tr_y)
         acc = (clf.predict(va_x) == va_y).mean()
         if acc > best_acc:
             best_c, best_acc = c, acc
-    clf = LogisticRegression(C=best_c, max_iter=5000, random_state=seed).fit(tr_x, tr_y)
+    fx, fy = np.vstack([tr_x, va_x]), np.concatenate([tr_y, va_y])
+    if fit_order is not None:                      # refit in the notebook's original image order
+        fx, fy = fx[fit_order], fy[fit_order]
+    clf = LogisticRegression(C=best_c, max_iter=3000).fit(fx, fy)
     return clf.predict(te_x), best_c
 
 
@@ -89,29 +101,37 @@ def bootstrap_group_ci(id_acc_by_id, ids, n_boot=10000, seed=0):
     return vals.mean(), np.percentile(boots, 2.5), np.percentile(boots, 97.5)
 
 
-def near_duplicates(train_px, test_px, train_lab, test_lab, thr=0.99, chunk=512):
-    tr = normalize(train_px.reshape(len(train_px), -1).astype(np.float32))
-    te = normalize(test_px.reshape(len(test_px), -1).astype(np.float32))
-    is_dup = np.zeros(len(te), bool)
-    same_id_dup = np.zeros(len(te), bool)
-    cross_pairs = []
+def near_duplicates(train_px, test_px, train_lab, test_lab, thr=0.99, chunk=2048):
+    """Notebook protocol: mean-centred pixel vectors, cosine similarity, nearest neighbour of each
+    test image among the fit images (train + val). A test image is a near-duplicate if that
+    similarity exceeds thr; it is a cross-identity case if the neighbour has another identity."""
+    def prep(px):
+        f = px.reshape(len(px), -1).astype(np.float32)
+        f -= f.mean(1, keepdims=True)
+        return f / (np.linalg.norm(f, axis=1, keepdims=True) + 1e-8)
+    tr, te = prep(train_px), prep(test_px)
+    best = np.empty(len(te), np.float32); nn_ = np.empty(len(te), int)
     for s in range(0, len(te), chunk):
         sims = te[s:s + chunk] @ tr.T
-        for k, row in enumerate(sims):
-            j = np.where(row > thr)[0]
-            if len(j):
-                i = s + k
-                is_dup[i] = True
-                same = train_lab[j] == test_lab[i]
-                same_id_dup[i] = same.any()
-                for jj in j[~same]:
-                    cross_pairs.append((int(i), int(jj), int(test_lab[i]), int(train_lab[jj]), float(row[jj])))
-    return is_dup, same_id_dup, cross_pairs
+        best[s:s + chunk], nn_[s:s + chunk] = sims.max(1), sims.argmax(1)
+    same = train_lab[nn_] == test_lab
+    is_dup = best > thr
+    cross_pairs = [(int(i), int(nn_[i]), int(test_lab[i]), int(train_lab[nn_[i]]), float(best[i]))
+                   for i in np.flatnonzero(is_dup & ~same)]
+    return is_dup, is_dup & same, cross_pairs, float(same.mean())
 
 
 # ----------------------------------------------------------------------------- main
 def load_split(folder, split):
     return np.load(os.path.join(folder, f"{split}_emb.npy")), np.load(os.path.join(folder, f"{split}_lab.npy"))
+
+
+def fit_order(folder):
+    """Order of train+val rows in the original notebook (written by from_kaggle.py), if available."""
+    a, b = (os.path.join(folder, f"{s}_row.npy") for s in ("train", "val"))
+    if os.path.exists(a) and os.path.exists(b):
+        return np.argsort(np.concatenate([np.load(a), np.load(b)]), kind="stable")
+    return None
 
 
 def main():
@@ -137,12 +157,15 @@ def main():
     if os.path.exists(os.path.join(px, "test_lr16.npy")):
         first = os.path.join(args.root, pipelines[0], sorted(os.listdir(os.path.join(args.root, pipelines[0])))[0])
         _, trl = load_split(first, "train")
+        _, val = load_split(first, "val")
         _, tel = load_split(first, "test")
-        dup_mask, same_mask, cross = near_duplicates(np.load(os.path.join(px, "train_lr16.npy")),
-                                                     np.load(os.path.join(px, "test_lr16.npy")), trl, tel)
+        fit_px = np.concatenate([np.load(os.path.join(px, "train_lr16.npy")), np.load(os.path.join(px, "val_lr16.npy"))])
+        dup_mask, same_mask, cross, nn_acc = near_duplicates(fit_px, np.load(os.path.join(px, "test_lr16.npy")),
+                                                             np.concatenate([trl, val]), tel)
         dup_report = {"n_test": int(len(tel)),
                       "near_dup_frac": float(dup_mask.mean()),
                       "same_identity_dup_frac": float(same_mask.mean()),
+                      "pixel_1nn_accuracy": nn_acc,
                       "cross_identity_pairs": cross}
         with open(os.path.join(args.out, "near_duplicates.json"), "w") as f:
             json.dump(dup_report, f, indent=1)
@@ -161,8 +184,9 @@ def main():
             vax, vay = load_split(folder, "val")
             tex, tey = load_split(folder, "test")
             labels_by_seed[seed] = tey
-            cen = centroid_predict(trx, try_, tex)
-            lp, c = linear_probe_predict(trx, try_, vax, vay, tex, seed)
+            cen = centroid_predict(np.vstack([trx, vax]), np.concatenate([try_, vay]), tex)
+            lp, c = linear_probe_predict(trx, try_, vax, vay, tex, seed, standardize=p.startswith("raw"),
+                                         fit_order=fit_order(folder))
             ok = lp == tey
             correct[p][seed] = ok
             res[p]["centroid"].append(100 * (cen == tey).mean())

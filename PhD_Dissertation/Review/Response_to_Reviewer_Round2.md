@@ -47,15 +47,25 @@ Also needed, for framing (b): a published cross-resolution baseline (N2.2) and T
 ### N3. Reproducibility
 
 **Response.**
-- **Linear probe.** Section 3.5 now specifies it completely: multinomial logistic regression, with *C* chosen from {0.01, 0.1, 1, 10, 100} by validation accuracy and then refitted. The same grid and rule are used for every pipeline, which addresses the concern about uneven tuning. `analyze.py` implements exactly this protocol.
+- **Linear probe.** Section 3.5 now specifies it completely: multinomial logistic regression, with *C* chosen from {0.01, 0.1, 1, 10} by validation accuracy and then refitted on train + val. The same grid and rule are used for every pipeline, which addresses the concern about uneven tuning. `analyze.py` implements exactly this protocol.
 - **Input question.** The questions about how the 16×16 input enters the network, and how this affects the "HR teacher, direct LR test" baseline, are now explicit placeholders in Section 3.1.
 
-**[AUTHOR ACTION]**
-- Backbone and parameter count, *d*, ArcFace *s* and *m*, β and how it was chosen, the exact form of *L*_KD.
-- How the 16×16 input enters the network.
-- Head initialisation (minor 9).
-- Optimiser, schedule, batch size, augmentation, hardware.
-- Confirm that the single-run numbers in Table 3 used the protocol of Section 3.5, or recompute them.
+**Update after checking the experiment code** (`experiments/kaggle/face16_round3.ipynb`): all details are now filled in from the notebook that produced the results.
+- **Backbone:** ResNet-18 trained from scratch, with a 512-d embedding layer; 24.0 M parameters in total.
+- **Input:** every input (16×16 or 128×128) is bicubically resized to 112×112.
+- **Classification head:** an ArcFace head with *s* = 32 and *m* = 0, i.e. normalised softmax. A margin of 0.3 made the teacher collapse in a preliminary run.
+- **Distillation:** *L*_KD = 1 − cos between final embeddings, with β = 4. Paired LR and HR images receive identical augmentation. The student's head is copied from the teacher and trained further.
+- **Optimisation:** SGD with Nesterov momentum, cosine schedule with warm-up, learning rate 0.1 from scratch and 0.01 when starting from the teacher, batch size 256, weight decay 5e-4, gradients clipped at norm 5, mixed precision.
+- **Setup and data:** 2× T4 GPUs, PyTorch 2.11; PIL bicubic downsampling.
+
+Checking the code also revealed three places where the round-2 text **did not match what was actually done**. These are now corrected:
+1. The ArcFace margin is 0, not a positive margin.
+2. The linear probe's *C* grid is {0.01, 0.1, 1, 10} (not up to 100), and after selection the probe is refitted on **train + val**. The nearest-centroid classifier also uses train + val.
+3. The near-duplicate check uses mean-centred pixel vectors and compares each test image with its nearest neighbour among the train + val images.
+
+`analyze.py` was changed to use exactly the notebook's protocol. On synthetic data it reproduces the notebook's accuracy table (11/11 values).
+
+**[AUTHOR ACTION]** State how β = 4 was chosen. The notebook's own notes suggest increasing β if distillation does not beat fine-tuning. If β was adjusted after looking at test accuracy, the reviewer should be told, and the β sweep (Table 5) should select β on the validation split.
 
 ### N4. Controls
 
@@ -63,7 +73,7 @@ Also needed, for framing (b): a published cross-resolution baseline (N2.2) and T
 - Section 3.4 and the abstract now present fine-tuning vs. distillation as a clean ablation of the distillation term, and note that β = 0 recovers fine-tuning.
 - New Section 5.3 and Table 5 set up the requested controls: random initialisation + distillation (20 epochs), compute-matched direct LR (42 epochs = 30 + 12), and a β sweep including β = 0.
 
-**[AUTHOR ACTION]** Run these variants and export them as `kd_randinit`, `direct_lr_42ep`, `kd_beta0`, `kd_beta*`.
+**[AUTHOR ACTION]** Run these variants. The round-3 notebook already contains them: set `RUN_PLAN['kd_rand']`, `['direct42']` and `['kd_beta']` (see `experiments/kaggle/README.md`).
 
 ### N5. Near-duplicates
 
@@ -108,10 +118,10 @@ The Abstract and Conclusion now report the centroid result alongside the probe r
 | 4 | Fig. 2 lines | Redrawn with markers only and spread out so the markers no longer overlap; the caption explains why there are no lines. **[AUTHOR ACTION, optional]** Add the 8×8 and 32×32 points. |
 | 5 | Fig. 6 | Epoch 12 marked with a dashed line; panel title "(b) Validation accuracy"; axis "Top-1 validation accuracy (%)"; legend names harmonised. |
 | 6 | Fig. 4 | Caption gives *n* = 80; new Table 6 holds exact medians and quartiles (to be filled by `analyze.py`). |
-| 7 | Raw-pixel baseline | **[AUTHOR ACTION]** Explain the 31.8% / 31.9% result (placeholder in Section 5.1). |
+| 7 | Raw-pixel baseline | Explained in Section 5.1 from the code: both resolutions are reduced to 128 PCA components, and 128×128 images are first area-averaged to 32×32, so the two feature sets carry almost the same low-frequency information. |
 | 8 | Table 1 | The teacher is now one row with two test resolutions. |
-| 9 | Student head initialisation | **[AUTHOR ACTION]** Placeholder in Section 3.3. |
-| 10 | Use of the validation split | Specified in Section 3.5 (selection of *C*). |
+| 9 | Student head initialisation | The head is copied from the teacher and trained further (Section 3.3). |
+| 10 | Use of the validation split | Specified in Section 3.5: *C* is selected on val, then the probe is refitted on train + val; centroids use train + val. |
 | 11 | References | Shin et al. verified against Springer (LNCS 13672, pp. 631–647, doi 10.1007/978-3-031-19775-8_37). Cheng et al. corrected to the 2019 proceedings year (LNCS 11363, pp. 605–621, doi 10.1007/978-3-030-20893-6_38). Ge et al. 2020, Lu & Ebrahimi 2023 and Shi et al. 2024 added after verification. **[AUTHOR ACTION]** Complete the eight 2026 entries still marked in red. |
 | 12 | Overfull box | Resolved. One internal 117 pt warning from the CAS class title block remains; it does not affect the output. |
 | 13 | `\authorcheck` | Extended to the `TBD` table cells. With `\showauthorchecksfalse`, any unresolved marker stops compilation. |
@@ -135,11 +145,11 @@ The Abstract and Conclusion now report the centroid result alongside the probe r
 
 ## Questions to the authors
 
-1. *How is a 16×16 image fed to the network?* **[AUTHOR ACTION]** Section 3.1.
-2. *Is the teacher trained only on the 609 identities?* The text currently says it is trained from random initialisation on these identities. **[AUTHOR ACTION]** Confirm.
+1. *How is a 16×16 image fed to the network?* It is bicubically upsampled to 112×112, the input size of every model (Section 3.1).
+2. *Is the teacher trained only on the 609 identities?* Yes. It is trained from random initialisation, without external weights, on the 609 backbone identities only (Section 3.2).
 3. *Does the gain persist when β varies; what does β = 0 give?* β = 0 is by definition fine-tuning (Section 3.3). The sweep is set up in Table 5. **[AUTHOR ACTION]** Run it.
-4. *Were the classifier hyperparameters tuned separately?* They are now tuned with one rule for all pipelines (Section 3.5). **[AUTHOR ACTION]** Confirm or recompute the single-run numbers.
-5. *The 19 identities and 155 images?* **[AUTHOR ACTION]** Section 4.2.
+4. *Were the classifier hyperparameters tuned separately?* No. The notebook applies the same *C* grid and selection rule to every pipeline (Section 3.5).
+5. *The 19 identities and 155 images?* These are identities with fewer than 20 images. They are excluded before the split (Section 4.2).
 6. *Plan and time scale?* **[AUTHOR ACTION]** Proposed order:
    - (i) seeds, near-duplicates and per-identity statistics, which need no new method;
    - (ii) the restoration baseline;
