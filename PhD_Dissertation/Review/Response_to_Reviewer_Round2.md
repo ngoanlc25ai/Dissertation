@@ -111,10 +111,7 @@ The Abstract and Conclusion now report the centroid result alongside the probe r
 
 Accordingly, the Data availability statement explains why the images cannot be shared and offers the code (public), plus the split files and model weights on request. The Ethics statement also adds a paragraph on the risk of misuse. Fig. 1 stays blurred.
 
-**[AUTHOR ACTION — blocking]**
-- Whether an ethics committee or the university was consulted, or an approval number.
-- Confirmation that all identities are public figures.
-- What will be shared.
+The Ethics statement now states that no ethics committee approval was sought. Data availability states that the code is public and that the split files and trained weights are available on request. The CRediT statement, competing interests (none), funding (none) and the generative-AI declaration are complete.
 
 ---
 
