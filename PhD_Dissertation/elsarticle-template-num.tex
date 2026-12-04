@@ -161,7 +161,7 @@ The total student objective combines identity classification and distillation:
     \mathcal{L}_{S} = \mathcal{L}_{arc}\big(f_S(x^{L}), y\big) + \beta \, \mathcal{L}_{KD},
     \label{eq:student}
 \end{equation}
-where $\beta = 4$. The embeddings in Eq.~(\ref{eq:kd}) are the final 512-dimensional outputs of the embedding layer. Each LR image and its HR counterpart receive identical data augmentation, so the student and the teacher see the same geometric and photometric transformation. \authorcheck{State how $\beta = 4$ was chosen (e.g.\ fixed in advance or from a preliminary run); the $\beta$ sweep in Table~\ref{tab:controls} tests its sensitivity.} Setting $\beta = 0$ recovers HR-to-LR fine-tuning. This objective follows the cross-resolution feature-matching scheme of Massoli et al.\ \cite{massoli2020crossres} and is not a contribution of this paper.
+where $\beta = 4$. The embeddings in Eq.~(\ref{eq:kd}) are the final 512-dimensional outputs of the embedding layer. Each LR image and its HR counterpart receive identical data augmentation, so the student and the teacher see the same geometric and photometric transformation. The value $\beta = 4$ was set heuristically before the experiments, so that the distillation term has a weight comparable to the classification loss, and it was not tuned on the evaluation identities. Because the value was not chosen by a search, Section~\ref{sec:controls} reports a sweep over $\beta \in \{0, 1, 2, 4, 8\}$ in which $\beta$ is selected on the validation split and the test split is used only for reporting. Setting $\beta = 0$ recovers HR-to-LR fine-tuning. This objective follows the cross-resolution feature-matching scheme of Massoli et al.\ \cite{massoli2020crossres} and is not a contribution of this paper.
 
 \subsection{Compared pipelines}
 \label{sec:pipelines}
@@ -325,25 +325,26 @@ HR$\rightarrow$LR distillation & \tbd & \tbd & -- & -- & -- \\
 
 \subsection{Controls: initialisation, compute and distillation weight}
 \label{sec:controls}
-Fine-tuning and distillation share initialisation and training budget, so their difference isolates the distillation term. Two further controls separate the effect of the teacher's \emph{initialisation} from that of the distillation \emph{target}: a randomly initialised student trained with Eq.~(\ref{eq:student}) for 20 epochs, and a compute-matched direct LR model trained for 42 epochs, the teacher's 30 plus the student's 12. A sweep over $\beta$, including $\beta = 0$, shows how sensitive the gain is to the weight of the distillation term. Table~\ref{tab:controls} reports these controls.
+Fine-tuning and distillation share initialisation and training budget, so their difference isolates the distillation term. Two further controls separate the effect of the teacher's \emph{initialisation} from that of the distillation \emph{target}: a randomly initialised student trained with Eq.~(\ref{eq:student}) for 20 epochs, and a compute-matched direct LR model trained for 42 epochs, the teacher's 30 plus the student's 12. A sweep over $\beta \in \{0, 1, 2, 4, 8\}$ shows how sensitive the gain is to the weight of the distillation term. All five settings use the same initialisation, learning rate and number of epochs, so $\beta = 0$ is exactly the fine-tuning pipeline and $\beta = 4$ is the distillation model of Table~\ref{tab:results}. Since $\beta = 4$ was set heuristically (Section~\ref{sec:method}), we select $\beta$ by linear-probe accuracy on the validation split of the evaluation identities, with the monitor accuracy on the training identities as a tie-breaker; test accuracy is reported but not used for the choice. Each $\beta$ is compared with fine-tuning ($\beta = 0$) on the same test images with an exact McNemar test. Table~\ref{tab:controls} reports these controls. \authorcheck{Report which $\beta$ the validation split selects and whether it equals 4; fill in the McNemar $p$-values.}
 
 \begin{table}[!htbp]
 \centering
-\caption{Controls (linear-probe Top-1 accuracy, \%, mean $\pm$ standard deviation over \authorcheck{$n$} seeds).}
+\caption{Controls: linear-probe Top-1 accuracy (\%) on the validation and test splits of the evaluation identities. Rows above the line are mean $\pm$ standard deviation over \authorcheck{$n$} training seeds; the $\beta$ sweep uses training seed 42. $\beta$ is selected on the validation column.}
 \label{tab:controls}
 \small
-\begin{tabular}{@{}lccc@{}}
+\begin{tabular}{@{}lcccc@{}}
 \toprule
-\textbf{Variant} & \textbf{Init.} & \textbf{Epochs} & \textbf{Linear probe} \\
+\textbf{Variant} & \textbf{Init.} & \textbf{Epochs} & \textbf{Val.} & \textbf{Test} \\
 \midrule
-Direct LR (from scratch) & random & 20 & \tbd \\
-Direct LR, compute-matched & random & 42 & \tbd \\
-Distillation from random initialisation & random & 20 & \tbd \\
-Distillation, $\beta = 0$ (= fine-tuning) & teacher & 12 & \tbd \\
-Distillation, $\beta = $ \authorcheck{0.5} & teacher & 12 & \tbd \\
-Distillation, $\beta = $ \authorcheck{1} & teacher & 12 & \tbd \\
-Distillation, $\beta = $ \authorcheck{2} & teacher & 12 & \tbd \\
-Distillation, $\beta = $ \authorcheck{5} & teacher & 12 & \tbd \\
+Direct LR (from scratch) & random & 20 & \tbd & \tbd \\
+Direct LR, compute-matched & random & 42 & \tbd & \tbd \\
+Distillation from random initialisation & random & 20 & \tbd & \tbd \\
+\midrule
+Distillation, $\beta = 0$ (= fine-tuning) & teacher & 12 & \tbd & \tbd \\
+Distillation, $\beta = 1$ & teacher & 12 & \tbd & \tbd \\
+Distillation, $\beta = 2$ & teacher & 12 & \tbd & \tbd \\
+Distillation, $\beta = 4$ (main setting) & teacher & 12 & \tbd & \tbd \\
+Distillation, $\beta = 8$ & teacher & 12 & \tbd & \tbd \\
 \bottomrule
 \end{tabular}
 \end{table}

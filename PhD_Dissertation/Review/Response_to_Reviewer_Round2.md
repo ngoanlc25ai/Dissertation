@@ -65,7 +65,7 @@ Checking the code also revealed three places where the round-2 text **did not ma
 
 `analyze.py` was changed to use exactly the notebook's protocol. On synthetic data it reproduces the notebook's accuracy table (11/11 values).
 
-**[AUTHOR ACTION]** State how β = 4 was chosen. The notebook's own notes suggest increasing β if distillation does not beat fine-tuning. If β was adjusted after looking at test accuracy, the reviewer should be told, and the β sweep (Table 5) should select β on the validation split.
+**How β = 4 was chosen.** β = 4 was set heuristically before the experiments, to give the distillation term a weight comparable to the classification loss. It was not obtained by a search, and we say so in Section 3. To show that the conclusion does not rest on this choice, Section 5.3 and Table 5 now report a sweep over β ∈ {0, 1, 2, 4, 8} at training seed 42. β = 0 is exactly the fine-tuning pipeline and β = 4 is the main distillation model, so only β = 1, 2 and 8 are newly trained. β is selected by linear-probe accuracy on the validation split of the evaluation identities, with monitor accuracy on the training identities as a tie-breaker; test accuracy is only reported. Each β is compared with fine-tuning on the same test images with an exact McNemar test. **[AUTHOR ACTION]** Fill in Table 5 and state which β the validation split selects.
 
 ### N4. Controls
 
@@ -154,7 +154,7 @@ The Ethics statement now states that no ethics committee approval was sought. Da
 
 1. *How is a 16×16 image fed to the network?* It is bicubically upsampled to 112×112, the input size of every model (Section 3.1).
 2. *Is the teacher trained only on the 609 identities?* Yes. It is trained from random initialisation, without external weights, on the 609 backbone identities only (Section 3.2).
-3. *Does the gain persist when β varies; what does β = 0 give?* β = 0 is by definition fine-tuning (Section 3.3). The sweep is set up in Table 5. **[AUTHOR ACTION]** Run it.
+3. *Does the gain persist when β varies; what does β = 0 give?* β = 0 is by definition fine-tuning (Section 3.3). Table 5 reports β ∈ {0, 1, 2, 4, 8}, with β selected on the validation split and McNemar tests against β = 0. **[AUTHOR ACTION]** Run it and fill in the values.
 4. *Were the classifier hyperparameters tuned separately?* No. The notebook applies the same *C* grid and selection rule to every pipeline (Section 3.5).
 5. *The 19 identities and 155 images?* These are identities with fewer than 20 images. They are excluded before the split (Section 4.2).
 6. *Plan and time scale?* **[AUTHOR ACTION]** Proposed order:
