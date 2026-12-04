@@ -228,7 +228,7 @@ Thailand & Female & 99  & 20,507 \\
 \end{table}
 
 \paragraph{Collection and curation}
-The images were collected by the authors from publicly accessible web pages and show public figures \authorcheck{confirm that all identities are public figures, e.g.\ actors, singers and other entertainers}. The authors hold no licence to the images, and the people shown were not asked for consent; the images are used only for this non-commercial research, are not redistributed, and are shown only in blurred form (Fig.~\ref{fig:dataset_samples}; see the Ethics statement). \authorcheck{Describe the face detector and alignment used to produce the $128\times128$ crops, and whether duplicates were removed during curation.} Faces are stored as $128\times128$ crops. The $16\times16$ inputs are generated from these crops with PIL bicubic resizing, which applies an antialiasing filter when downsampling, so every LR image is produced in the same way. This paper reports results at $16\times16$; the same pipeline can produce $8\times8$ and $32\times32$ inputs \authorcheck{add these results if available}. Because the LR images are produced synthetically, the results do not cover real-world degradations such as sensor noise, motion blur or compression (Section~\ref{sec:limitations}).
+The images were collected by the authors from publicly accessible web pages and show public figures. The authors hold no licence to the images, and the people shown were not asked for consent; the images are used only for this non-commercial research, are not redistributed, and are shown only in blurred form (Fig.~\ref{fig:dataset_samples}; see the Ethics statement). \authorcheck{Describe the face detector and alignment used to produce the $128\times128$ crops, and whether duplicates were removed during curation.} Faces are stored as $128\times128$ crops. The $16\times16$ inputs are generated from these crops with PIL bicubic resizing, which applies an antialiasing filter when downsampling, so every LR image is produced in the same way. This paper reports results at $16\times16$; the same pipeline can produce $8\times8$ and $32\times32$ inputs \authorcheck{add these results if available}. Because the LR images are produced synthetically, the results do not cover real-world degradations such as sensor noise, motion blur or compression (Section~\ref{sec:limitations}).
 
 Fig.~\ref{fig:dataset_samples} shows representative samples. The number of training images per identity varies considerably (minimum 18, median 199).
 
@@ -430,28 +430,26 @@ We compared ways of recognising $16 \times 16$ faces under an identity-disjoint 
 % DECLARATIONS (CVIU Guide for Authors)
 % =========================================================================
 \section*{CRediT authorship contribution statement}
-\authorcheck{e.g.\ \textbf{Chi Ngoan Le:} Conceptualization, Methodology, Software, Investigation, Writing -- original draft. \textbf{Hoang Vinh Truong:} Supervision, Writing -- review \& editing. \textbf{Quang Minh Le:} Supervision, Writing -- review \& editing. \textbf{Viet Tuan Le:} Data curation, Validation.}
+%% Draft: confirm each co-author's roles before submission.
+\textbf{Chi Ngoan Le:} Conceptualization, Methodology, Software, Data curation, Investigation, Formal analysis, Visualization, Writing -- original draft. \textbf{Hoang Vinh Truong:} Supervision, Methodology, Writing -- review \& editing. \textbf{Quang Minh Le:} Supervision, Writing -- review \& editing. \textbf{Viet Tuan Le:} Validation, Writing -- review \& editing.
 
 \section*{Declaration of competing interest}
-The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper. \authorcheck{confirm; also complete the Elsevier declarations tool}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
 
 \section*{Data availability}
 %% CVIU applies Option C of Elsevier's research data guidelines: deposit the
 %% data in a repository and link it, or explain why it cannot be shared.
-The face images were collected from the web; their copyright belongs to the original owners, and the people shown did not consent to redistribution. The images therefore cannot be shared. The experiment notebook and analysis code are available at https://github.com/ngoanlc25ai/Dissertation (folder \texttt{experiments}). The split files (image identifiers with their identity, country, gender and split) and the trained model weights are available from the corresponding author on reasonable request for research purposes. \authorcheck{Confirm what you are willing to share: the list of identity names, the split files, the trained weights.}
+The face images were collected from the web; their copyright belongs to the original owners, and the people shown did not consent to redistribution. The images therefore cannot be shared. The experiment notebook and analysis code are available at https://github.com/ngoanlc25ai/Dissertation (folder \texttt{experiments}). The split files (image identifiers with their identity, country, gender and split) and the trained model weights are available from the corresponding author on reasonable request for research purposes.
 
 \section*{Ethics statement}
-This study uses face images of public figures that the authors collected from publicly accessible web pages. No new data were collected from human participants, and the people shown were not contacted and did not give consent for this use. \authorcheck{State whether an ethics committee or the university was consulted: e.g.\ ``The study was not reviewed by an ethics committee because Ho Chi Minh City Open University does not require ethics review for research on publicly available images'', or give the approval number.} To limit privacy risks, the images are stored only by the authors and used only for this non-commercial research; they are not redistributed, the identities of the people are not reported, and the sample faces in Fig.~\ref{fig:dataset_samples} are blurred. Face recognition from low-resolution surveillance images can be misused for unlawful identification and tracking of people; the methods studied here should only be deployed in compliance with applicable law and with appropriate oversight.
+This study uses face images of public figures that the authors collected from publicly accessible web pages. No new data were collected from human participants, and the people shown were not contacted and did not give consent for this use. No ethics committee approval was sought for this study. To limit privacy risks, the images are stored only by the authors and used only for this non-commercial research; they are not redistributed, the identities of the people are not reported, and the sample faces in Fig.~\ref{fig:dataset_samples} are blurred. Face recognition from low-resolution surveillance images can be misused for unlawful identification and tracking of people; the methods studied here should only be deployed in compliance with applicable law and with appropriate oversight.
 
 \section*{Funding}
-\authorcheck{Funding sources and grant numbers, or: This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 %% Required by CVIU when AI tools were used to prepare the manuscript.
-During the preparation of this work the authors used Claude (Anthropic) to revise the text, restructure the manuscript in response to the reviewer's comments, relabel and replot figures from the reported results, and write analysis scripts. After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article. \authorcheck{Confirm and complete this statement with every AI tool the authors used.}
-
-\section*{Acknowledgements}
-\authorcheck{Acknowledgements, or remove this section. It must stay directly before the reference list.}
+During the preparation of this work the authors used Claude (Anthropic) to revise the text, restructure the manuscript in response to the reviewer's comments, relabel and replot figures from the reported results, and write analysis scripts. After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article.
 
 % =========================================================================
 % REFERENCES -- every entry is cited. Entries marked AUTHOR CHECK are
