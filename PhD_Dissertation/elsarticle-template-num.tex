@@ -228,7 +228,7 @@ Thailand & Female & 99  & 20,507 \\
 \end{table}
 
 \paragraph{Collection and curation}
-The images were collected by the authors from publicly accessible web pages and show public figures. The authors hold no licence to the images, and the people shown were not asked for consent; the images are used only for this non-commercial research, are not redistributed, and are shown only in blurred form (Fig.~\ref{fig:dataset_samples}; see the Ethics statement). \authorcheck{Describe the face detector and alignment used to produce the $128\times128$ crops, and whether duplicates were removed during curation.} Faces are stored as $128\times128$ crops. The $16\times16$ inputs are generated from these crops with PIL bicubic resizing, which applies an antialiasing filter when downsampling, so every LR image is produced in the same way. This paper reports results at $16\times16$; the same pipeline can produce $8\times8$ and $32\times32$ inputs \authorcheck{add these results if available}. Because the LR images are produced synthetically, the results do not cover real-world degradations such as sensor noise, motion blur or compression (Section~\ref{sec:limitations}).
+The images were collected by the authors from publicly accessible web pages and show public figures. The authors hold no licence to the images, and the people shown were not asked for consent; the images are used only for this non-commercial research, are not redistributed, and are shown only in blurred form (Fig.~\ref{fig:dataset_samples}; see the Ethics statement). Faces were detected and cropped with the DeepFace library \cite{serengil2021hyperextended} using its OpenCV backend, which is based on the Haar-cascade detector of Viola and Jones \cite{viola2001rapid}. Each crop is rotated so that the line between the eyes is horizontal; no five-point landmark alignment is applied. Duplicate and near-duplicate images were not removed during curation; Section~\ref{sec:neardup} measures how many remain after the split and how they affect the results. Faces are stored as $128\times128$ crops. The $16\times16$ inputs are generated from these crops with PIL bicubic resizing, which applies an antialiasing filter when downsampling, so every LR image is produced in the same way. All results in this paper are at $16\times16$. Because the LR images are produced synthetically, the results do not cover real-world degradations such as sensor noise, motion blur or compression (Section~\ref{sec:limitations}).
 
 Fig.~\ref{fig:dataset_samples} shows representative samples. The number of training images per identity varies considerably (minimum 18, median 199).
 
@@ -390,7 +390,7 @@ Fig.~\ref{fig:demographic} breaks down mean accuracy by country and gender. Dist
 
 \subsection{Near-duplicate images}
 \label{sec:neardup}
-Near-identical images shared between the images used to fit the classifiers and the test images could inflate accuracy. For each $16\times16$ test image we find its nearest neighbour among the training and validation images of the evaluation identities, using the cosine similarity of mean-centred pixel vectors. For 3.8\% of the test images this similarity exceeds 0.99, and for 3.7\% the nearest neighbour above this threshold also belongs to the \emph{same} identity. A 1-nearest-neighbour classifier on these pixel vectors reaches only 32.0\%, close to the raw-pixel logistic regression (31.8\%).
+Near-identical images shared between the images used to fit the classifiers and the test images could inflate accuracy. For each $16\times16$ test image we find its nearest neighbour among the training and validation images of the evaluation identities, using the cosine similarity of mean-centred pixel vectors. Since duplicates were not removed during curation, such pairs are expected. For 3.8\% of the test images this similarity exceeds 0.99, and for 7.2\% it exceeds 0.95. At the 0.99 threshold, 3.7\% of the test images have a nearest neighbour of the \emph{same} identity. A 1-nearest-neighbour classifier on these pixel vectors reaches only 32.0\%, close to the raw-pixel logistic regression (31.8\%).
 
 These numbers rule out near-duplicates as the source of the large gap between learned embeddings and raw pixels. The comparisons that matter for this paper, however, are the much smaller gaps between distillation and training from scratch (2.5 points) and between training from scratch and fine-tuning (1.4 points). A 3.8\% subset could affect differences of this size if the pipelines handle it differently. Table~\ref{tab:results} therefore also reports accuracy with these test images removed \authorcheck{fill the columns marked $\dagger$ and state whether the ranking changes}.
 
@@ -419,7 +419,7 @@ In Fig.~\ref{fig:training_curves}(b), the HR teacher reaches only about 61\% Top
 
 \subsection{Limitations}
 \label{sec:limitations}
-\authorcheck{Update this list as the new experiments are added.} The study has the following limitations. (i) All experiments use one curated dataset with synthetic downsampling. We have not evaluated on public LR benchmarks such as TinyFace \cite{cheng2018tinyface}, SCface \cite{grgic2011scface} or QMUL-SurvFace \cite{cheng2018survface}, nor on real-world degradations. (ii) We compare pipelines that we trained ourselves and have not re-implemented published cross-resolution methods \cite{ge2019selective, massoli2020crossres, shin2022attention} under our protocol. (iii) The teacher is trained from scratch on a small dataset. (iv) We report closed-set identification only, with no 1:1 verification. (v) Each demographic group contains only 10 evaluation identities. (vi) Results at $8 \times 8$ and $32 \times 32$ are not reported.
+\authorcheck{Update this list as the new experiments are added.} The study has the following limitations. (i) All experiments use one curated dataset with synthetic downsampling. We have not evaluated on public LR benchmarks such as TinyFace \cite{cheng2018tinyface}, SCface \cite{grgic2011scface} or QMUL-SurvFace \cite{cheng2018survface}, nor on real-world degradations. (ii) We compare pipelines that we trained ourselves and have not re-implemented published cross-resolution methods \cite{ge2019selective, massoli2020crossres, shin2022attention} under our protocol. (iii) The teacher is trained from scratch on a small dataset. (iv) We report closed-set identification only, with no 1:1 verification. (v) Each demographic group contains only 10 evaluation identities. (vi) Results are reported only at $16\times16$; we have not run the pipelines at $8 \times 8$ or $32 \times 32$. (vii) Faces were detected with a Haar-cascade detector and aligned only by in-plane rotation, which is cruder than the five-point alignment used for most face-recognition benchmarks, and duplicates were not removed during curation (Section~\ref{sec:neardup}).
 
 % =========================================================================
 \section{Conclusion}
@@ -629,6 +629,18 @@ During the preparation of this work the authors used Claude (Anthropic) to revis
   Super-resolution pedestrian re-identification method based on bidirectional generative adversarial network,
   PLOS ONE 21~(1) (2026) e0340378.
   doi:10.1371/journal.pone.0340378.
+
+\bibitem{serengil2021hyperextended}
+  S.~I. Serengil, A.~Ozpinar,
+  HyperExtended LightFace: A facial attribute analysis framework,
+  in: International Conference on Engineering and Emerging Technologies (ICEET), 2021, pp. 1--4.
+  doi:10.1109/ICEET53442.2021.9659697.
+
+\bibitem{viola2001rapid}
+  P.~Viola, M.~Jones,
+  Rapid object detection using a boosted cascade of simple features,
+  in: Proceedings of the IEEE Computer Society Conference on Computer Vision and Pattern Recognition (CVPR), 2001, pp. I-511--I-518.
+  doi:10.1109/CVPR.2001.990517.
 
 \end{thebibliography}
 

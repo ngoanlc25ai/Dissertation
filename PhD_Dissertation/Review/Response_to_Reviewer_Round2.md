@@ -77,6 +77,8 @@ Checking the code also revealed three places where the round-2 text **did not ma
 
 ### N5. Near-duplicates
 
+- Section 4.1 now describes the curation: faces were cropped with DeepFace (OpenCV Haar-cascade backend), rotated so the eyes are horizontal, without five-point landmark alignment, and duplicates were **not** removed during curation. The near-duplicate analysis is therefore the only control for duplicates, and it reports both thresholds (3.8% of test images above cosine 0.99, 7.2% above 0.95). The crude detection and alignment are added as limitation (vii).
+
 **Response.** We agree that the earlier argument addressed the wrong comparison. Section 5.6 has been rewritten:
 - It now states that near-duplicates rule out only the gap between learned embeddings and raw pixels, not the 2.5- and 1.4-point gaps the paper relies on.
 - Table 3 now has columns for accuracy without near-duplicate test images.
@@ -122,7 +124,7 @@ The Ethics statement now states that no ethics committee approval was sought. Da
 | 1 | Title | Changed to the reviewer's suggestion: *Cross-Resolution Feature Distillation for Face Recognition at 16×16 Pixels: An Identity-Disjoint Study*. |
 | 2 | Fig. 5 labels, naming | Axis now reads "China male", "Korea female" and so on, consistent with Table 2. Pipeline names are harmonised across Tables 1/3, Figs. 2–6 and the text ("HR teacher, direct LR test", "HR→LR fine-tuning", "HR→LR distillation (ours)"). Gender labels are defined in Section 4.1, following the SAGER guidance in the CVIU guide. |
 | 3 | "7 of 8 groups" in Abstract/Highlights | Removed from both. It stays only in Section 5.5, with the uncertainty discussion. |
-| 4 | Fig. 2 lines | Redrawn with markers only and spread out so the markers no longer overlap; the caption explains why there are no lines. **[AUTHOR ACTION, optional]** Add the 8×8 and 32×32 points. |
+| 4 | Fig. 2 lines | Redrawn with markers only and spread out so the markers no longer overlap; the caption explains why there are no lines. No 8×8 or 32×32 results exist; the text now says that all results are at 16×16, and this is listed as limitation (vi). |
 | 5 | Fig. 6 | Epoch 12 marked with a dashed line; panel title "(b) Validation accuracy"; axis "Top-1 validation accuracy (%)"; legend names harmonised. |
 | 6 | Fig. 4 | Caption gives *n* = 80; new Table 6 holds exact medians and quartiles (to be filled by `analyze.py`). |
 | 7 | Raw-pixel baseline | Explained in Section 5.1 from the code: both resolutions are reduced to 128 PCA components, and 128×128 images are first area-averaged to 32×32, so the two feature sets carry almost the same low-frequency information. |
@@ -154,7 +156,7 @@ The Ethics statement now states that no ethics committee approval was sought. Da
 
 1. *How is a 16×16 image fed to the network?* It is bicubically upsampled to 112×112, the input size of every model (Section 3.1).
 2. *Is the teacher trained only on the 609 identities?* Yes. It is trained from random initialisation, without external weights, on the 609 backbone identities only (Section 3.2).
-3. *Does the gain persist when β varies; what does β = 0 give?* β = 0 is by definition fine-tuning (Section 3.3). Table 5 reports β ∈ {0, 1, 2, 4, 8}, with β selected on the validation split and McNemar tests against β = 0. **[AUTHOR ACTION]** Run it and fill in the values.
+3. *Does the gain persist when β varies; what does β = 0 give?* β = 0 is by definition fine-tuning (Section 3). Table 5 reports β ∈ {0, 1, 2, 4, 8}, with β selected on the validation split and McNemar tests against β = 0. **[AUTHOR ACTION]** Run it and fill in the values.
 4. *Were the classifier hyperparameters tuned separately?* No. The notebook applies the same *C* grid and selection rule to every pipeline (Section 3.5).
 5. *The 19 identities and 155 images?* These are identities with fewer than 20 images. They are excluded before the split (Section 4.2).
 6. *Plan and time scale?* **[AUTHOR ACTION]** Proposed order:
