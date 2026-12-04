@@ -1,0 +1,59 @@
+# Round 2 experiments: what to run and how to analyse it
+
+This folder lists the experiments requested by Reviewer 1 in `PhD_Dissertation/Review/Review_Report_Round2.md` and provides `analyze.py`, which turns saved embeddings into every table the revision needs.
+
+The training code for the teacher and student is not in this repository, so the training runs must be done with the authors' own code. `analyze.py` only needs the **embeddings** that each trained backbone produces for the 80 evaluation identities.
+
+## 1. Export the embeddings
+
+Export embeddings for **every pipeline and every seed**. Use flip test-time augmentation, the same as in the paper.
+
+```
+DATA_ROOT/
+  groups.csv                     identity,country,gender   (80 rows; identity = label 0..79)
+  pixels/train_lr16.npy          (N_train,16,16,3) uint8   (optional; enables the near-duplicate analysis)
+  pixels/test_lr16.npy           (N_test,16,16,3)  uint8
+  <pipeline>/seed<k>/{train,val,test}_emb.npy   (N, d) float32
+  <pipeline>/seed<k>/{train,val,test}_lab.npy   (N,)   int
+```
+
+Within one seed, every pipeline must list the images of each split **in the same order**. The paired McNemar test depends on this.
+
+Then run:
+
+```bash
+pip install numpy scipy scikit-learn
+python analyze.py DATA_ROOT --ours kd --out results/
+```
+
+`results/summary.md` contains all the tables below. `results/near_duplicates.json` lists the cross-identity near-duplicate pairs to inspect by eye.
+
+To check the script first, run it on toy data: `python make_toy_data.py toy && python analyze.py toy --out toy_results`.
+
+## 2. Experiments, by reviewer comment
+
+| Priority | Comment | Pipeline folders to export | What `analyze.py` reports |
+|---|---|---|---|
+| **Minimum** | N2.1 seeds + McNemar | `direct_lr`, `finetune`, `kd`, each with **≥3 seeds** (seed0, seed1, seed2). Also `raw16`, `hr_direct16`, `hr_teacher128` (one seed is enough). | mean ± std, exact McNemar p-values |
+| **Minimum** | N3 probe tuning | – | The same C grid is chosen on the validation split for every pipeline; the chosen C is reported. |
+| **Minimum** | N5 near-duplicates | Add the `pixels/` folder | % near-duplicates, cross-identity pairs, Table 3 without them |
+| **Minimum** | M5.4 per-identity | – | exact median, quartiles, min and max |
+| **Minimum** | M5.5 groups | `groups.csv` | per-group mean with a 95% bootstrap CI over identities |
+| **Minimum** | N2.4 restoration baseline | `restore_codeformer` (and/or `restore_gfpgan`): restore every 16×16 image to 128×128 with the CodeFormer/GFPGAN notebooks in this repo, embed the restored images with the **HR teacher**, and export | accuracy and McNemar vs. ours |
+| Recommended | N4 controls | `kd_randinit` (random init + Eq. 3, 20 epochs), `direct_lr_42ep` (compute-matched), `kd_beta0` (= fine-tuning; sanity check), `kd_beta{0.5,1,2,5}` | sensitivity to β, initialisation vs. distillation target |
+| Recommended | N7 stronger teacher | `kd_pretrained_teacher` (teacher = public ArcFace model, e.g. ResNet-50 trained on MS1MV2 or WebFace) | whether the conclusions hold with a standard teacher |
+| Recommended | N2.3 public benchmark | TinyFace closed-set identification with the same backbones | external validity |
+| Optional | Question 4 | the same pipelines at 8×8 and 32×32 (images already generated) | resolution trend for Fig. 2 |
+
+## 3. Information to report in the paper (N3)
+
+Please also send the following, so the `[AUTHOR CHECK]` items in the manuscript can be filled in:
+
+- backbone and embedding dimension *d*; ArcFace *s* and *m*;
+- exact distillation loss (cosine on final embeddings? any intermediate features?), β and how it was chosen;
+- how the 16×16 input enters the network (upsampling method and size, or a modified stem);
+- whether the student's ArcFace head is copied from the teacher, re-initialised or frozen;
+- optimiser, learning-rate schedule, batch size, weight decay, augmentation, GPU, PyTorch version;
+- face detector/aligner, de-duplication procedure and downsampling kernel;
+- the 19 identities and 155 images that are in neither split;
+- the explanation for the raw-pixel logistic regression giving ≈ 31.8–31.9% at both resolutions (e.g. PCA? regularisation?).

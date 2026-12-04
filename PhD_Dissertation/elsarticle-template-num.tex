@@ -1,48 +1,34 @@
+%% ======================================================================
+%% Manuscript for Computer Vision and Image Understanding (CVIU)
+%% Article type: Research article
 %%
-%% Copyright 2007-2024 Elsevier Ltd
+%% REVISION ROUND 2 -- responds to Review/Review_Report_Round2.md.
+%% Point-by-point response: Review/Response_to_Reviewer_Round2.md.
 %%
-%% This file is part of the 'Elsarticle Bundle'.
-%% ---------------------------------------------
+%% Template: Elsevier CAS single-column class (cas-sc), the LaTeX template
+%% recommended in the CVIU Guide for Authors. (The file keeps its old name
+%% so that existing Overleaf projects and links keep working.)
 %%
-%% It may be distributed under the conditions of the LaTeX Project Public
-%% License, either version 1.3 of this license or (at your option) any
-%% later version.  The latest version of this license is in
-%%    http://www.latex-project.org/lppl.txt
-%% and version 1.3 or later is part of all distributions of LaTeX
-%% version 1999/12/01 or later.
-%%
-%% Template article for Elsevier's document class `elsarticle'
-%% with numbered style bibliographic references
-%%
-%% ----------------------------------------------------------------------
-%% REVISION ROUND 1
-%% Revised in response to Review/Review_Report_Round1.md.
-%% Scope changed to HR-to-LR feature distillation for low-resolution face
-%% recognition (reviewer comment M1, option b). See
-%% Review/Response_to_Reviewer_Round1.md for the point-by-point response.
-%%
-%% Items shown in red as [AUTHOR CHECK: ...] need information that only the
-%% authors have (code settings, new experiment results, ethics details).
-%% Fill them in, then set \showauthorchecksfalse to make sure none remain:
-%% with the switch off, any check left in the text stops the compilation.
-%% ----------------------------------------------------------------------
-%%
-%% Review version: double spacing ("review") and line numbers, as requested
-%% by the reviewer (minor comment 10). For the final version use
-%% \documentclass[final,1p,times]{elsarticle} and remove \linenumbers.
-\documentclass[preprint,review,12pt]{elsarticle}
+%% Items shown in red as [AUTHOR CHECK: ...] or TBD need information or
+%% experiment results that only the authors have. The scripts in
+%% experiments/round2_analysis/ compute every TBD number from saved
+%% embeddings. Before submission set \showauthorchecksfalse: compilation
+%% then fails if any check or TBD is left (reviewer minor comment 13).
+%% ======================================================================
+\documentclass[a4paper,fleqn]{cas-sc}
 
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}      % scalable fonts; needed by microtype on all systems
-\usepackage{amssymb}
-\usepackage{amsmath}
+\usepackage{lmodern}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{amsmath,amssymb}
 \usepackage{array}
-\usepackage{booktabs}     % \toprule, \midrule, \bottomrule in tables
+\usepackage{booktabs}
 \usepackage{graphicx}
-\usepackage{microtype}    % better line breaking
-\usepackage{placeins}     % \FloatBarrier keeps figures inside their section
+\usepackage{microtype}
+\usepackage{placeins}
 \usepackage{xcolor}
 \usepackage{lineno}
+\usepackage{setspace}
 \graphicspath{{figures/}}
 
 %% Marker for information that must come from the authors.
@@ -54,105 +40,116 @@
   \else
     \errmessage{Unresolved AUTHOR CHECK: #1}%
   \fi}
+%% Table cell still to be computed with experiments/round2_analysis/analyze.py
+\newcommand{\tbd}{%
+  \ifshowauthorchecks\textcolor{red}{TBD}\else\errmessage{Unresolved TBD table cell}\fi}
 
-%% TODO (authors): the target journal. "Nuclear Physics B" was a template placeholder.
-\journal{[target journal]}
+%% Fig. 1 shows identifiable faces. Until consent or a licence is documented
+%% (reviewer N8), the blurred version is used. Set to true only once the
+%% right to publish the original images is confirmed.
+\newif\ifconsentconfirmed
+\consentconfirmedfalse
 
 \begin{document}
+\let\WriteBookmarks\relax
+\def\floatpagepagefraction{1}
+\def\textpagefraction{.001}
 
-\begin{frontmatter}
+\shorttitle{Cross-resolution feature distillation at $16\times16$ pixels}
+\shortauthors{C.N. Le et al.}
 
-\title{Cross-Resolution Feature Distillation for Identity-Preserving Face Recognition at $16\times16$ Pixels}
+\title [mode = title]{Cross-Resolution Feature Distillation for Face Recognition at $16\times16$ Pixels: An Identity-Disjoint Study}
 
-\author[ou]{Chi Ngoan Le\corref{cor1}}
-\ead{author@example.com} % AUTHOR CHECK: replace with the real e-mail of the corresponding author
-\author[ou]{Hoang Vinh Truong}
-\author[ou]{Quang Minh Le}
-\author[ou]{Viet Tuan Le}
+\author[1]{Chi Ngoan Le}[orcid=0000-0000-0000-0000] % AUTHOR CHECK: real ORCID
+\cormark[1]
+\ead{author@example.com} % AUTHOR CHECK: real e-mail of the corresponding author
+\author[1]{Hoang Vinh Truong}
+\author[1]{Quang Minh Le}
+\author[1]{Viet Tuan Le}
+
+\affiliation[1]{organization={Ho Chi Minh City Open University},
+    addressline={35-37 Ho Hao Hon Street, Ben Nghe Ward},
+    city={Ho Chi Minh City},
+    postcode={700000},
+    country={Vietnam}}
+
 \cortext[cor1]{Corresponding author.}
 
-\affiliation[ou]{organization={Ho Chi Minh City Open University},
-            addressline={35-37 Ho Hao Hon Street, Ben Nghe Ward},
-            city={Ho Chi Minh City},
-            postcode={700000},
-            country={Vietnam}}
-
+%% Abstract: at most 250 words (CVIU Guide for Authors).
+%% AUTHORS: once the multi-seed runs are done, replace the single-run numbers
+%% with mean values and add the significance result.
 \begin{abstract}
-Face images captured by surveillance cameras are often only a few pixels wide, and face recognition models trained on high-resolution images degrade sharply on such inputs. We study how to transfer the identity knowledge of a high-resolution (HR) face recognition model to a model that operates on $16\times16$ inputs. We compare five pipelines under a single, identity-disjoint protocol: a raw-pixel classifier, an HR model applied directly to low-resolution (LR) inputs, an LR model trained from scratch, HR-to-LR fine-tuning, and HR-to-LR feature distillation, in which an LR student is trained to reproduce the embeddings that a frozen HR teacher computes from the corresponding HR images. Experiments use a curated dataset of 708 identities from four East and Southeast Asian countries; recognition is evaluated on 80 identities that are never seen during backbone training. Applying the HR model directly to $16\times16$ inputs lowers linear-probe Top-1 accuracy from 80.2\% to 45.4\%. Feature distillation reaches 67.3\%, which is 2.5 percentage points above training from scratch and 3.9 points above fine-tuning, and it gives the highest accuracy in seven of the eight country--gender groups. A 1-nearest-neighbour classifier on raw pixels reaches only 32.0\%, which indicates that the gains do not come from pixel-level memorisation. These results come from single training runs; the size of the gains relative to run-to-run variation is discussed in the paper.
+Face images captured by surveillance cameras are often only a few pixels wide, and recognition models trained on high-resolution (HR) faces degrade sharply on such inputs. Several methods transfer knowledge from an HR teacher to a low-resolution (LR) student, but they are evaluated with different backbones, data and protocols, which makes it hard to tell which ingredient helps. We present a controlled, identity-disjoint study of HR-to-LR transfer at $16\times16$ pixels. On a curated dataset of 708 identities from four East and Southeast Asian countries, all backbones are trained on 609 identities and recognition is evaluated on 80 other identities. We compare a raw-pixel classifier, an HR model applied directly to LR inputs, an LR model trained from scratch, HR-to-LR fine-tuning, and HR-to-LR feature distillation, in which the student also reproduces the frozen teacher's embedding of the corresponding HR image. Fine-tuning and distillation differ only in this distillation term, so their comparison isolates its effect. Applying the HR model directly to $16\times16$ inputs lowers linear-probe Top-1 accuracy from 80.2\% to 45.4\%. Distillation reaches 67.3\%, compared with 64.8\% for training from scratch and 63.4\% for fine-tuning. With a nearest-centroid classifier, however, the three adapted pipelines lie within 1.2 percentage points of each other, which suggests that distillation mainly adds linearly separable identity information rather than changing the geometry of the embedding space. Near-duplicate images do not explain the results. We discuss the uncertainty of these single-run results and the controls needed to generalise them.
 \end{abstract}
 
+%% Highlights: 3-5 bullets, at most 85 characters each, including spaces.
+%% CVIU also asks for them as a separate file with "highlights" in its name.
 \begin{highlights}
-\item Identity-disjoint benchmark: 80 held-out Asian identities recognised at 16$\times$16
-\item An HR model tested directly on 16$\times$16 faces drops from 80.2\% to 45.4\% accuracy
-\item HR-to-LR feature distillation reaches 67.3\% linear-probe Top-1 accuracy
-\item Distillation is best in 7 of 8 country--gender groups of the evaluation set
-\item Pixel-level diagnostics show the gains are not due to memorisation
+\item Identity-disjoint study of HR-to-LR transfer for 16$\times$16 face recognition
+\item An HR model tested directly on 16$\times$16 faces drops from 80.2\% to 45.4\%
+\item Distillation reaches 67.3\% linear-probe accuracy vs. 63.4\% for fine-tuning
+\item With a centroid classifier the adapted pipelines differ by only 1.2 points
+\item Near-duplicate images do not explain the observed accuracy differences
 \end{highlights}
 
-\begin{keyword}
-Low-resolution face recognition \sep Knowledge distillation \sep Cross-resolution learning \sep ArcFace \sep Identity-disjoint evaluation \sep Surveillance
-\end{keyword}
+%% Keywords: 1-7 (CVIU Guide for Authors).
+\begin{keywords}
+Low-resolution face recognition \sep Knowledge distillation \sep Cross-resolution learning \sep Surveillance \sep Face identification
+\end{keywords}
 
-\end{frontmatter}
-
+\maketitle
 \linenumbers
+\doublespacing
 
-% =========================================================================
-% SECTION 1: INTRODUCTION
 % =========================================================================
 \section{Introduction}
 \label{sec:introduction}
 
 Face recognition is widely used in digital forensics, access control and video surveillance \cite{liao2026meta, carraro2026yolo}. Modern recognition models, trained with margin-based losses such as ArcFace \cite{deng2019arcface} or metric losses such as FaceNet \cite{schroff2015facenet}, are accurate on high-resolution (HR) face crops. In surveillance footage, however, a face is often only $16\times16$ pixels or smaller, and the identity cues these models rely on are largely lost \cite{cheng2018tinyface, cheng2018survface}. Applying an HR model directly to such inputs causes a large drop in accuracy, as we also show in Section~\ref{sec:results}.
 
-Two families of approaches address this problem. The first restores the image before recognition: face super-resolution (FSR) and blind face restoration methods reconstruct an HR face from the LR input \cite{chen2018fsrnet, bulat2018superfan, wang2021gfpgan, zhou2022codeformer, fathy2026realworld}. Generative restoration produces visually convincing faces, but at very low resolutions it can add plausible details that do not belong to the person, so the restored face may drift away from the true identity \cite{tang2026dti, carraro2026yolo}. The second family learns recognition features directly from LR inputs, typically by transferring knowledge from an HR model through knowledge distillation \cite{hinton2015distilling, ge2019selective, massoli2020crossres, shin2022attention}. This avoids generating any new image content and adds no restoration network at inference time.
+Two families of approaches address this problem. The first restores the image before recognition: face super-resolution (FSR) and blind face restoration methods reconstruct an HR face from the LR input \cite{chen2018fsrnet, bulat2018superfan, wang2021gfpgan, zhou2022codeformer, fathy2026realworld}. At very low resolutions, generative restoration can add plausible details that do not belong to the person, so the restored face may drift away from the true identity \cite{tang2026dti, carraro2026yolo}. The second family learns recognition features directly from LR inputs, typically by transferring knowledge from an HR model through knowledge distillation \cite{hinton2015distilling, ge2019selective, ge2020bridge, massoli2020crossres, shin2022attention, lu2023crossres, shi2024instance}.
 
-This paper follows the second approach and asks a practical question: when only $16\times16$ faces are available at test time, how should the knowledge of an HR face recognition model be transferred? We compare five pipelines under the same data, protocol and evaluation: a raw-pixel classifier, the HR model applied directly to LR inputs, an LR model trained from scratch, HR-to-LR fine-tuning, and HR-to-LR feature distillation. In the distillation pipeline, an LR student is trained with an identity classification loss and, in addition, to reproduce the embeddings that a frozen HR teacher computes from the corresponding HR images.
+Distillation-based methods differ in many ways at once: the teacher and student architectures, the training data, the form of the distillation loss, the LR synthesis and the evaluation protocol. It is therefore often unclear which ingredient is responsible for a reported gain. This paper does \emph{not} propose a new distillation method. The student objective we use, an identity classification loss plus a cosine loss to the frozen teacher's embedding of the same face, is a standard form of cross-resolution feature matching \cite{massoli2020crossres, romero2015fitnets}. Instead, we present a controlled empirical study. All pipelines share the same data, backbone and evaluation, and they differ in one factor at a time, so the effect of each ingredient can be separated.
 
 The contributions of this paper are as follows:
 \begin{itemize}
-    \item \textbf{An identity-disjoint evaluation protocol.} On a curated dataset of 708 identities from four East and Southeast Asian countries, the backbone models are trained on 609 identities, and recognition is evaluated on 80 other identities that the backbones never see.
-    \item \textbf{A controlled comparison of HR-to-LR transfer strategies.} Five pipelines are compared under the same data split and evaluation at $16\times16$ pixels, together with a raw-pixel floor and an HR ceiling at $128\times128$.
-    \item \textbf{Feature distillation as the strongest of the five pipelines.} HR-to-LR feature distillation reaches 67.3\% linear-probe Top-1 accuracy, compared with 64.8\% for training from scratch and 63.4\% for fine-tuning.
-    \item \textbf{Analyses beyond mean accuracy.} We report per-identity accuracy distributions, a country--gender breakdown and pixel-level diagnostics that test whether the gains could come from near-duplicate images.
+    \item \textbf{An identity-disjoint protocol at $16\times16$ pixels.} On a curated dataset of 708 identities from four East and Southeast Asian countries, backbones are trained on 609 identities and recognition is evaluated on 80 other identities. The dataset composition and its imbalance are reported in full.
+    \item \textbf{A controlled comparison of HR-to-LR transfer strategies.} Five pipelines are compared under the same protocol. HR-to-LR fine-tuning and HR-to-LR distillation share initialisation and training budget and differ only in the distillation term, which makes their comparison an ablation of that term (Section~\ref{sec:pipelines}). \authorcheck{add the further controls of Table~\ref{tab:controls} once available: random initialisation with distillation, a compute-matched baseline and a $\beta$ sweep}.
+    \item \textbf{An analysis of where the gain appears.} We compare nearest-centroid and linear-probe classification, per-identity and per-group accuracy, and the effect of near-duplicate images. The gain of distillation appears mainly with a linear probe, which indicates added linearly separable information rather than a better-structured embedding space (Section~\ref{sec:centroid_vs_probe}).
 \end{itemize}
 
-The remainder of the paper is organised as follows. Section~\ref{sec:related_work} reviews related work. Section~\ref{sec:method} defines the pipelines and the distillation objective. Section~\ref{sec:experiments} describes the dataset and the experimental setup, and Section~\ref{sec:results} presents the results. Section~\ref{sec:conclusion} concludes the paper.
+The remainder of the paper is organised as follows. Section~\ref{sec:related_work} reviews related work. Section~\ref{sec:method} defines the pipelines and the evaluation protocol. Section~\ref{sec:experiments} describes the dataset and the experimental setup. Section~\ref{sec:results} presents the results, and Section~\ref{sec:discussion} discusses their interpretation and limitations. Section~\ref{sec:conclusion} concludes the paper.
 
-% =========================================================================
-% SECTION 2: RELATED WORK
 % =========================================================================
 \section{Related Work}
 \label{sec:related_work}
 
-\subsection{Deep Face Recognition}
-Deep face recognition models map a face image to an embedding in which images of the same person are close together. FaceNet \cite{schroff2015facenet} learns such embeddings with a triplet loss. ArcFace \cite{deng2019arcface} adds an additive angular margin to the softmax loss and has become a standard training objective, and AdaFace \cite{kim2022adaface} adapts the margin to image quality, which improves robustness on low-quality inputs. These models are usually trained and evaluated on HR face crops, and their accuracy falls sharply when the input resolution drops.
+\subsection{Deep face recognition}
+Deep face recognition models map a face image to an embedding in which images of the same person are close together. FaceNet \cite{schroff2015facenet} learns such embeddings with a triplet loss. ArcFace \cite{deng2019arcface} adds an additive angular margin to the softmax loss and has become a standard training objective. AdaFace \cite{kim2022adaface} adapts the margin to image quality, which improves robustness on low-quality inputs. These models are usually trained and evaluated on HR face crops, and their accuracy falls sharply when the input resolution drops.
 
-\subsection{Low-Resolution Face Recognition}
-Benchmarks such as SCface \cite{grgic2011scface}, TinyFace \cite{cheng2018tinyface} and QMUL-SurvFace \cite{cheng2018survface} show that recognising faces from surveillance-quality images remains difficult. One line of work learns resolution-robust features directly, for example by training on mixed resolutions \cite{massoli2020crossres}. Another transfers knowledge from an HR model to an LR model through knowledge distillation \cite{hinton2015distilling}: Ge et al.\ \cite{ge2019selective} distil selected knowledge from an HR teacher to an LR student, Massoli et al.\ \cite{massoli2020crossres} train cross-resolution models by matching LR and HR features, and Shin et al.\ \cite{shin2022attention} distil attention maps from the HR teacher. Feature-level distillation, in which the student imitates intermediate or final representations of the teacher \cite{romero2015fitnets}, is the form we study in this paper. Liao et al.\ \cite{liao2026meta} further show that auxiliary attributes such as age and gender can strengthen recognition features at low resolution.
+\subsection{Low-resolution face recognition and cross-resolution distillation}
+Benchmarks such as SCface \cite{grgic2011scface}, TinyFace \cite{cheng2018tinyface} and QMUL-SurvFace \cite{cheng2018survface} show that recognising faces from surveillance-quality images remains difficult. One line of work learns resolution-robust features directly, for example by training on mixed resolutions \cite{massoli2020crossres}. Another transfers knowledge from an HR model to an LR model through knowledge distillation \cite{hinton2015distilling}. Ge et al.\ \cite{ge2019selective} selectively distil the informative facial cues of an HR teacher into a lighter LR student, and later bridge private HR and public LR data in a two-step distillation \cite{ge2020bridge}. Massoli et al.\ \cite{massoli2020crossres} train cross-resolution models by matching the features of LR and HR versions of the same image. Shin et al.\ \cite{shin2022attention} distil attention maps, Lu and Ebrahimi \cite{lu2023crossres} combine distillation with a wavelet-based student, and Shi et al.\ \cite{shi2024instance} distil instance and relation knowledge with an adaptation step. Feature-level distillation, in which the student imitates intermediate or final representations of the teacher \cite{romero2015fitnets}, is the form we study. Liao et al.\ \cite{liao2026meta} further show that auxiliary attributes such as age and gender can strengthen recognition features at low resolution. Most of these works propose a new loss or architecture and compare it against published numbers. Our goal is complementary: we compare transfer strategies under one fixed protocol.
 
-\subsection{Face Super-Resolution and Restoration}
-An alternative to learning LR features is to restore the face first. Face super-resolution methods use facial priors such as landmarks and parsing maps \cite{chen2018fsrnet, bulat2018superfan}, generative priors \cite{wang2021gfpgan}, or learned codebooks \cite{zhou2022codeformer} to reconstruct HR faces. Recent work adds landmark heatmaps from face alignment networks \cite{bulat2017fan, fathy2026realworld} or open-vocabulary detectors \cite{cheng2024yoloworld, carraro2026yolo}, cycle-consistent training for real-world degradations \cite{zhu2017cyclegan, fathy2026realworld, swetha2026mmf}, transformer and state-space backbones \cite{liu2026hctiunet, chen2026mamba}, and diffusion models \cite{huang2026entropy, tang2026dti}. Super-resolution has also been used as a preprocessing step for other identity tasks such as person re-identification \cite{wang2026pedestrian}. A known risk of generative restoration is that it may add details that change the apparent identity \cite{tang2026dti}. Restoration also adds a network at inference time. We do not evaluate restoration-based pipelines in this paper; comparing them with direct LR recognition under our protocol is left to future work (Section~\ref{sec:limitations}).
+\subsection{Face super-resolution and restoration}
+An alternative to learning LR features is to restore the face first. Face super-resolution methods use facial priors such as landmarks and parsing maps \cite{chen2018fsrnet, bulat2018superfan}, generative priors \cite{wang2021gfpgan} or learned codebooks \cite{zhou2022codeformer} to reconstruct HR faces. Recent work adds landmark heatmaps from face alignment networks \cite{bulat2017fan, fathy2026realworld} or open-vocabulary detectors \cite{cheng2024yoloworld, carraro2026yolo}, cycle-consistent training for real-world degradations \cite{zhu2017cyclegan, fathy2026realworld, swetha2026mmf}, transformer and state-space backbones \cite{liu2026hctiunet, chen2026mamba}, and diffusion models \cite{huang2026entropy, tang2026dti}. Super-resolution has also been used as a preprocessing step for other identity tasks such as person re-identification \cite{wang2026pedestrian}. A known risk of generative restoration is that it may add details that change the apparent identity \cite{tang2026dti}. Section~\ref{sec:results} includes a restoration-then-recognition baseline \authorcheck{CodeFormer/GFPGAN baseline, reviewer N2.4}.
 
-% =========================================================================
-% SECTION 3: METHOD
 % =========================================================================
 \section{Method}
 \label{sec:method}
 
-\subsection{Problem Formulation}
-Let $x^{H} \in \mathbb{R}^{128 \times 128 \times 3}$ be an HR face image of identity $y$, and let $x^{L} = \mathcal{D}(x^{H}) \in \mathbb{R}^{16 \times 16 \times 3}$ be its LR version obtained with a downsampling operator $\mathcal{D}$ (Section~\ref{sec:dataset}). A face recognition model $f(\cdot)$ maps an image to an embedding $z \in \mathbb{R}^{d}$, where $d = $ \authorcheck{embedding dimension}. At test time only $x^{L}$ is available, and the goal is to obtain embeddings $f(x^{L})$ that identify the person as accurately as possible.
+\subsection{Problem formulation}
+Let $x^{H} \in \mathbb{R}^{128 \times 128 \times 3}$ be an HR face image of identity $y$, and let $x^{L} = \mathcal{D}(x^{H}) \in \mathbb{R}^{16 \times 16 \times 3}$ be its LR version obtained with a downsampling operator $\mathcal{D}$ (Section~\ref{sec:dataset}). A face recognition model $f(\cdot)$ maps an image to an embedding $z \in \mathbb{R}^{d}$, with $d = $ \authorcheck{embedding dimension}. At test time only $x^{L}$ is available. \authorcheck{State how a $16\times16$ image is fed to a network initialised from the $128\times128$ teacher, e.g.\ bicubic upsampling to $128\times128$ before the first layer, or a modified stem (reviewer N3, question 1). This also determines how the ``HR teacher, direct LR test'' baseline is computed.}
 
-\subsection{HR Teacher}
-The teacher $f_T$ is a \authorcheck{backbone architecture, e.g.\ ResNet-50} trained on the HR images of the 609 backbone identities with the ArcFace loss \cite{deng2019arcface}:
+\subsection{HR teacher}
+The teacher $f_T$ is a \authorcheck{backbone and number of parameters, e.g.\ ResNet-50, 23.5\,M} trained from random initialisation \authorcheck{confirm; reviewer question 2} on the HR images of the 609 backbone identities with the ArcFace loss \cite{deng2019arcface}:
 \begin{equation}
-    \mathcal{L}_{arc}(z, y) = -\log \frac{e^{s\cos(\theta_{y} + m)}}{e^{s\cos(\theta_{y} + m)} + \sum_{j \neq y} e^{s\cos\theta_{j}}},
+    \mathcal{L}_{arc}(z, y) = -\log \frac{\exp\big(s\cos(\theta_{y} + m)\big)}{\exp\big(s\cos(\theta_{y} + m)\big) + \sum_{j \neq y} \exp\big(s\cos\theta_{j}\big)},
     \label{eq:arcface}
 \end{equation}
 where $\theta_{j}$ is the angle between the normalised embedding $z$ and the normalised weight vector of class $j$, $s$ is a scale factor and $m$ is the additive angular margin (\authorcheck{values of $s$ and $m$}).
 
-\subsection{HR-to-LR Feature Distillation}
-The student $f_S$ has the same architecture as the teacher and is initialised with the teacher's weights. \authorcheck{Confirm architecture and initialisation, and state how the $16\times16$ input is fed to the network, e.g.\ bicubic upsampling to $128\times128$ or a modified stem.} During distillation the teacher is frozen. For each training pair $(x^{H}, x^{L})$, the student receives the LR image and is trained to match the teacher's embedding of the corresponding HR image:
+\subsection{HR-to-LR feature distillation}
+The student $f_S$ has the same architecture as the teacher and is initialised with the teacher's backbone weights. Its ArcFace classification head is \authorcheck{copied from the teacher / re-initialised / frozen (reviewer minor 9)}. During distillation the teacher is frozen. For each training pair $(x^{H}, x^{L})$, the student receives the LR image and is trained to match the teacher's embedding of the corresponding HR image:
 \begin{equation}
     \mathcal{L}_{KD} = 1 - \frac{f_S(x^{L}) \cdot f_T(x^{H})}{\| f_S(x^{L}) \|_2 \, \| f_T(x^{H}) \|_2}.
     \label{eq:kd}
@@ -162,46 +159,48 @@ The total student objective combines identity classification and distillation:
     \mathcal{L}_{S} = \mathcal{L}_{arc}\big(f_S(x^{L}), y\big) + \beta \, \mathcal{L}_{KD},
     \label{eq:student}
 \end{equation}
-where $\beta$ weights the distillation term (\authorcheck{value of $\beta$; confirm that the distillation loss is the cosine distance between final embeddings, or describe the loss actually used, e.g.\ MSE or intermediate-layer features}). Because the target is the teacher's embedding of the \emph{same} face at high resolution, the student is encouraged to place LR images where the teacher places their HR counterparts, rather than learning a new LR embedding space from labels alone.
+where $\beta = $ \authorcheck{value, and how it was chosen; confirm that Eq.~(\ref{eq:kd}) is the loss actually used, on final embeddings}. Setting $\beta = 0$ recovers HR-to-LR fine-tuning. This objective follows the cross-resolution feature-matching scheme of Massoli et al.\ \cite{massoli2020crossres} and is not a contribution of this paper.
 
-\subsection{Compared Pipelines}
-Table~\ref{tab:pipelines} summarises the five pipelines evaluated at $16\times16$ and the HR reference. All learned pipelines use the same backbone architecture and the same backbone training identities; they differ only in initialisation, input resolution and training objective.
+\subsection{Compared pipelines}
+\label{sec:pipelines}
+Table~\ref{tab:pipelines} summarises the pipelines. All learned pipelines use the same backbone architecture and the same backbone training identities. They differ only in initialisation, input resolution and training objective. In particular, fine-tuning and distillation share initialisation and the 12-epoch budget, so the difference between them measures the effect of the distillation term alone.
 
 \begin{table}[!htbp]
 \centering
-\caption{Pipelines compared in this paper. ``Teacher'' initialisation means that the model starts from the trained HR teacher. Epoch counts refer to backbone training on the 609 backbone identities.}
+\caption{Pipelines compared in this paper. The HR teacher is a single trained model, evaluated at two test resolutions. ``Teacher'' initialisation means that the model starts from the trained HR teacher. Epoch counts refer to backbone training on the 609 backbone identities.}
 \label{tab:pipelines}
 \small
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}ccll@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}c>{\raggedright\arraybackslash}p{0.20\linewidth}cl@{}}
 \toprule
 \textbf{Pipeline} & \textbf{Train res.} & \textbf{Test res.} & \textbf{Init.} & \textbf{Objective (epochs)} \\
 \midrule
-Raw pixels + logistic regression & -- & 16, 128 & -- & none (no backbone) \\
-HR teacher (ceiling) & 128 & 128 & random & $\mathcal{L}_{arc}$ (30) \\
-HR model, direct LR test & 128 & 16 & random & $\mathcal{L}_{arc}$ (30) \\
+Raw pixels + logistic regression & -- & 16 or 128 & -- & none (no backbone) \\
+HR teacher & 128 & 128 (ceiling); 16 (direct LR test) & random & $\mathcal{L}_{arc}$ (30) \\
 Direct LR (from scratch) & 16 & 16 & random & $\mathcal{L}_{arc}$ (20) \\
 HR$\rightarrow$LR fine-tuning & 16 & 16 & teacher & $\mathcal{L}_{arc}$ (12) \\
-HR$\rightarrow$LR distillation (ours) & 16 & 16 & teacher & $\mathcal{L}_{arc} + \beta\mathcal{L}_{KD}$ (12) \\
+HR$\rightarrow$LR distillation & 16 & 16 & teacher & $\mathcal{L}_{arc} + \beta\mathcal{L}_{KD}$ (12) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Evaluation Protocol}
+\subsection{Evaluation protocol}
 \label{sec:protocol}
-After backbone training, every backbone is frozen and used as a feature extractor on the 80 evaluation identities, which are disjoint from the 609 backbone identities. The images of each evaluation identity are split into training (70\%), validation (10\%) and test (20\%) sets. Embeddings are L2-normalised and averaged with those of the horizontally flipped image (test-time augmentation). Two classifiers are fitted on the training embeddings of the 80 identities: a nearest-centroid classifier with cosine similarity, and a linear probe (\authorcheck{multinomial logistic regression? state the regularisation and how the validation set is used}). We report Top-1 accuracy on the test set.
+After backbone training, every backbone is frozen and used as a feature extractor on the 80 evaluation identities, which are disjoint from the 609 backbone identities. The images of each evaluation identity are split into training (70\%), validation (10\%) and test (20\%) sets. Embeddings are L2-normalised and averaged with those of the horizontally flipped image (test-time augmentation). Two classifiers are fitted on the training embeddings of the 80 identities:
+\begin{itemize}
+    \item a \emph{nearest-centroid} classifier, which assigns a test image to the identity with the most cosine-similar mean embedding and has no free parameters; and
+    \item a \emph{linear probe}: multinomial logistic regression whose inverse regularisation strength $C$ is chosen from $\{0.01, 0.1, 1, 10, 100\}$ by accuracy on the validation split, after which the model is refitted on the training split.
+\end{itemize}
+The same grid and selection rule are applied to every pipeline, so no pipeline receives more tuning than another (reviewer N3, minor 10). \authorcheck{Confirm that the single-run numbers in Table~\ref{tab:results} were obtained with this protocol, or recompute them with experiments/round2\_analysis/analyze.py.} We report Top-1 accuracy on the test set.
 
-This protocol is \emph{closed-set identification on identities unseen by the backbone}: the backbones never see the evaluation identities, but the classifiers are fitted on other images of the same 80 people. It therefore measures how well the learned embedding space transfers to new identities. It is not an open-set 1:1 verification protocol, and we make no verification claims in this paper.
+This protocol is \emph{closed-set identification on identities unseen by the backbone}: the backbones never see the evaluation identities, but the classifiers are fitted on other images of the same 80 people. It therefore measures how well the learned embedding space transfers to new identities. It is not an open-set 1:1 verification protocol, and we make no verification claims.
 
-% =========================================================================
-% SECTION 4: EXPERIMENTAL SETUP
 % =========================================================================
 \section{Experimental Setup}
 \label{sec:experiments}
 
 \subsection{Dataset}
 \label{sec:dataset}
-We use a curated dataset of face images from four East and Southeast Asian countries (China, Japan, Korea and Thailand). It contains 708 identities and 141{,}107 images. Table~\ref{tab:dataset} gives the number of identities and images per country and gender. The dataset is \emph{not} balanced: the Japanese female and Korean male groups contain 58 and 60 identities, while the other groups contain between 96 and 100. The evaluation set is balanced by design (10 identities per group), but the backbone training set inherits this imbalance.
+We use a curated dataset of face images from four East and Southeast Asian countries (China, Japan, Korea and Thailand). It contains 708 identities and 141{,}107 images. Table~\ref{tab:dataset} gives the number of identities and images per country and gender. Gender is the label assigned during curation (male or female), not a self-reported attribute \authorcheck{confirm how gender labels were assigned}. The dataset is \emph{not} balanced: the Japanese female and Korean male groups contain 58 and 60 identities, while the other groups contain 96 to 100. The evaluation set is balanced by design (10 identities per group), but the backbone training set inherits the imbalance.
 
 \begin{table}[!htbp]
 \centering
@@ -227,164 +226,239 @@ Thailand & Female & 99  & 20,507 \\
 \end{table}
 
 \paragraph{Collection and curation}
-\authorcheck{Describe the source of the images, the licence or terms of use, whether consent was obtained, and whether ethics approval was required (see also the Ethics statement). Describe the face detector and alignment used for cropping, and how duplicates and near-duplicates were removed.} Faces were detected and cropped to $128\times128$ pixels \authorcheck{detector/aligner, e.g.\ the DeepFace library}. LR images at $32\times32$, $16\times16$ and $8\times8$ pixels were generated from the $128\times128$ crops with \authorcheck{downsampling kernel, e.g.\ bicubic with antialiasing}. All results in this paper use $16\times16$ inputs. Because the LR images are produced synthetically, our results do not cover real-world degradations such as sensor noise, motion blur or compression (Section~\ref{sec:limitations}).
+\authorcheck{Describe the source of the images, the licence or terms of use, whether consent was obtained, and whether ethics approval was required or obtained (reviewer N8). Describe the face detector and alignment used for cropping (the repository notebooks use the DeepFace library; confirm), and how duplicates and near-duplicates were removed.} Faces were cropped to $128\times128$ pixels. LR images at $32\times32$, $16\times16$ and $8\times8$ pixels were generated from the $128\times128$ crops with \authorcheck{downsampling kernel, e.g.\ bicubic with antialiasing}. This paper reports results at $16\times16$ \authorcheck{add $8\times8$ and $32\times32$ if available}. Because the LR images are produced synthetically, the results do not cover real-world degradations such as sensor noise, motion blur or compression (Section~\ref{sec:limitations}).
 
-Representative samples are shown in Fig.~\ref{fig:dataset_samples}. The number of training images per identity varies considerably (minimum 18, median 199).
+Fig.~\ref{fig:dataset_samples} shows representative samples. The number of training images per identity varies considerably (minimum 18, median 199).
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=\linewidth]{fig_samples.png}
-    \caption{Sample images from the dataset. Each row corresponds to one identity: the four left columns show $128 \times 128$ HR images, and the four right columns show the corresponding $16 \times 16$ LR inputs (enlarged for display).}
+    \ifconsentconfirmed
+      \includegraphics[width=\linewidth]{fig_samples.png}
+    \else
+      \includegraphics[width=\linewidth]{fig_samples_blurred.png}
+    \fi
+    \caption{Sample images from the dataset. Each row corresponds to one identity. The four left columns show $128 \times 128$ HR images, and the four right columns show the corresponding $16 \times 16$ LR inputs (enlarged for display).\ifconsentconfirmed\else{} Faces are blurred to protect the privacy of the people shown.\fi}
     \label{fig:dataset_samples}
 \end{figure}
-% AUTHORS: the reviewer asks you to confirm the right to publish identifiable faces (M6.3, minor 13).
-% If this cannot be confirmed, replace this figure with blurred or consented examples.
 
-\subsection{Data Split}
+\subsection{Data split}
 The dataset is split by identity:
 \begin{itemize}
     \item \textbf{Backbone set}: 609 identities, with 123,316 training images and 1,218 validation images used to monitor backbone training.
     \item \textbf{Evaluation set}: 80 identities (10 per country--gender group), none of which appears in the backbone set. Their images are split 70/10/20 into 11,491 training, 1,640 validation and 3,287 test images for the classifiers of Section~\ref{sec:protocol}.
 \end{itemize}
-\authorcheck{The two sets contain 689 of the 708 identities and 140,952 of the 141,107 images. Explain the remaining 19 identities and 155 images (e.g.\ identities with too few images, or images removed during de-duplication).}
+The two sets contain 689 of the 708 identities and 140,952 of the 141,107 images. \authorcheck{Explain the remaining 19 identities and 155 images (reviewer M6.1--6.2, question 5).}
 
-\subsection{Implementation Details}
-The HR teacher is trained for 30 epochs, the direct LR model for 20 epochs, and the fine-tuning and distillation pipelines, which start from the teacher, for 12 epochs. \authorcheck{Optimizer, learning rate and schedule, batch size, weight decay, data augmentation, hardware and software versions.} All results are from a single training run per pipeline \authorcheck{replace with mean $\pm$ standard deviation over several seeds once these runs are available}.
+\subsection{Implementation details}
+The HR teacher is trained for 30 epochs, the direct LR model for 20 epochs, and the fine-tuning and distillation students, which start from the teacher, for 12 epochs. \authorcheck{Optimizer, learning rate and schedule, batch size, weight decay, data augmentation, GPU, software versions.} The results in Table~\ref{tab:results} come from a single training run per pipeline. Table~\ref{tab:stats} reports results over \authorcheck{$n \geq 3$} seeds.
 
-% =========================================================================
-% SECTION 5: RESULTS
 % =========================================================================
 \section{Results}
 \label{sec:results}
 
-\subsection{Comparison of Pipelines}
-Table~\ref{tab:results} reports Top-1 accuracy on the 3,287 test images of the 80 evaluation identities (chance level: 1.25\%), and Figs.~\ref{fig:acc_vs_resolution} and~\ref{fig:pipeline_bar} show the linear-probe results.
+\subsection{Comparison of pipelines}
+Table~\ref{tab:results} reports Top-1 accuracy on the 3,287 test images of the 80 evaluation identities (chance level: 1.25\%). Figs.~\ref{fig:acc_vs_resolution} and~\ref{fig:pipeline_bar} show the linear-probe results.
 
 \begin{table}[!htbp]
 \centering
-\caption{Top-1 identification accuracy (\%) on the 80 evaluation identities (3,287 test images). Bold marks the best result at $16\times16$; the $128\times128$ HR teacher is an upper reference.}
+\caption{Top-1 identification accuracy (\%) on the 80 evaluation identities (3,287 test images), single run per pipeline. The HR teacher at $128\times128$ is an upper reference. $^{\dagger}$Without the test images that have a near-duplicate in the classifier training set (Section~\ref{sec:neardup}).}
 \label{tab:results}
 \small
-\begin{tabular}{@{}lccc@{}}
+\begin{tabular}{@{}lccccc@{}}
 \toprule
-\textbf{Pipeline} & \textbf{Resolution} & \textbf{Centroid} & \textbf{Linear probe} \\
+\textbf{Pipeline} & \textbf{Test res.} & \textbf{Centroid} & \textbf{Linear probe} & \textbf{Centroid}$^{\dagger}$ & \textbf{Probe}$^{\dagger}$ \\
 \midrule
-Raw pixels + logistic regression & $16 \times 16$ & -- & 31.8 \\
-Raw pixels + logistic regression & $128 \times 128$ & -- & 31.9 \\
-\midrule
-HR teacher (ceiling) & $128 \times 128$ & 73.1 & 80.2 \\
-HR model, direct LR test & $16 \times 16$ & 26.2 & 45.4 \\
-\midrule
-Direct LR (from scratch) & $16 \times 16$ & 57.5 & 64.8 \\
-HR$\rightarrow$LR fine-tuning & $16 \times 16$ & 56.5 & 63.4 \\
-HR$\rightarrow$LR distillation (ours) & $16 \times 16$ & \textbf{57.7} & \textbf{67.3} \\
+Raw pixels + logistic regression & $16 \times 16$ & -- & 31.8 & -- & \tbd \\
+Raw pixels + logistic regression & $128 \times 128$ & -- & 31.9 & -- & \tbd \\
+HR teacher (ceiling) & $128 \times 128$ & 73.1 & 80.2 & \tbd & \tbd \\
+HR teacher, direct LR test & $16 \times 16$ & 26.2 & 45.4 & \tbd & \tbd \\
+Direct LR (from scratch) & $16 \times 16$ & 57.5 & 64.8 & \tbd & \tbd \\
+HR$\rightarrow$LR fine-tuning & $16 \times 16$ & 56.5 & 63.4 & \tbd & \tbd \\
+HR$\rightarrow$LR distillation & $16 \times 16$ & 57.7 & 67.3 & \tbd & \tbd \\
+Restoration (CodeFormer) + HR teacher & $16 \rightarrow 128$ & \tbd & \tbd & \tbd & \tbd \\
 \bottomrule
 \end{tabular}
 \end{table}
+%% AUTHORS (minor 7): explain why raw-pixel logistic regression gives 31.8% at
+%% 16x16 and 31.9% at 128x128 (e.g. PCA to a fixed dimension, strong regularisation),
+%% and add one sentence on it below.
 
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.85\linewidth]{fig_acc_vs_resolution.pdf}
-    \caption{Linear-probe Top-1 accuracy versus test resolution on the 80 evaluation identities. The HR model loses 34.8 percentage points when tested directly on $16 \times 16$ inputs; the adapted $16 \times 16$ pipelines recover part of this gap. Dotted lines mark the $128 \times 128$ ceiling (80.2\%) and the chance level (1.25\%).}
+    \caption{Linear-probe Top-1 accuracy at the two measured test resolutions. Markers are not connected because no intermediate resolutions were evaluated. The HR teacher loses 34.8 percentage points when tested directly on $16 \times 16$ inputs. The dotted line marks the chance level (1.25\%).}
     \label{fig:acc_vs_resolution}
 \end{figure}
 
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.85\linewidth]{fig_pipeline_bar.pdf}
-    \caption{Linear-probe Top-1 accuracy of the pipelines evaluated at $16 \times 16$. The dotted line marks the chance level (1.25\%).}
+    \caption{Linear-probe Top-1 accuracy of the pipelines evaluated at $16 \times 16$ (single run). The dotted line marks the chance level (1.25\%).}
     \label{fig:pipeline_bar}
 \end{figure}
 
-The results lead to three observations.
+The single-run results lead to three observations. \authorcheck{The raw-pixel baseline gives almost the same accuracy at both resolutions (31.8\% and 31.9\%); explain why, e.g.\ PCA to a fixed dimension or strong regularisation (reviewer minor 7).}
 \begin{enumerate}
     \item \textbf{The resolution gap is large.} Testing the HR teacher directly on $16 \times 16$ inputs lowers linear-probe accuracy from 80.2\% to 45.4\%, a drop of 34.8 percentage points (Fig.~\ref{fig:acc_vs_resolution}). Nearest-centroid accuracy falls even further, from 73.1\% to 26.2\%.
-    \item \textbf{Fine-tuning does not outperform training from scratch.} HR$\rightarrow$LR fine-tuning reaches 63.4\%, slightly below the model trained from scratch (64.8\%), even though it starts from the teacher. One possible explanation is that fine-tuning on LR images alone moves the model away from the identity structure learned at high resolution. With a single run per pipeline, however, a 1.4-point difference is within the range that run-to-run variation could produce, and we did not measure the HR accuracy of the fine-tuned model, so this explanation remains a hypothesis.
-    \item \textbf{Distillation gives the highest linear-probe accuracy.} HR$\rightarrow$LR distillation reaches 67.3\%, 2.5 percentage points above training from scratch and 3.9 points above fine-tuning (Fig.~\ref{fig:pipeline_bar}). With the nearest-centroid classifier the three adapted pipelines are much closer (57.7\%, 57.5\% and 56.5\%), so the advantage of distillation appears mainly when a linear classifier is fitted on the embeddings.
+    \item \textbf{Fine-tuning does not outperform training from scratch.} HR$\rightarrow$LR fine-tuning reaches 63.4\%, slightly below the model trained from scratch (64.8\%), even though it starts from the teacher. One possible explanation is that fine-tuning on LR images alone moves the model away from the identity structure learned at high resolution. We did not test this hypothesis, and the 1.4-point difference may lie within run-to-run variation (Table~\ref{tab:stats}).
+    \item \textbf{Distillation gives the highest linear-probe accuracy.} Distillation reaches 67.3\%, 2.5 percentage points above training from scratch and 3.9 above fine-tuning (Fig.~\ref{fig:pipeline_bar}). With the nearest-centroid classifier, the three adapted pipelines lie within 1.2 points (57.7\%, 57.5\% and 56.5\%). Section~\ref{sec:centroid_vs_probe} discusses this difference.
 \end{enumerate}
-\authorcheck{Add the statistical test requested by the reviewer (M5.1), e.g.\ McNemar's test on the 3,287 paired test predictions of distillation versus each baseline, and/or mean $\pm$ standard deviation over several seeds or splits. Until then, the differences above should be read as indicative.}
 
-\subsection{Per-Identity Accuracy}
-Mean accuracy can hide large differences between individuals. Fig.~\ref{fig:per_identity} shows the accuracy obtained for each of the 80 evaluation identities. Distillation shifts the whole distribution upward rather than improving only a few identities: its median per-identity accuracy is \authorcheck{exact value; approx.\ 66\% read from the figure}, the highest among the $16 \times 16$ pipelines, and its lower quartile is \authorcheck{exact value; approx.\ 60\%}, compared with \authorcheck{approx.\ 54\%} for training from scratch and \authorcheck{approx.\ 52\%} for fine-tuning. All pipelines nevertheless show a wide spread across identities, so recognition difficulty at $16 \times 16$ remains strongly identity-dependent.
+\subsection{Variation across seeds and significance}
+\label{sec:stats}
+Table~\ref{tab:stats} reports the mean and standard deviation over \authorcheck{$n$} training seeds, and the exact two-sided McNemar test on the paired test predictions of distillation against each baseline. All values are computed with experiments/round2\_analysis/analyze.py.
+
+\begin{table}[!htbp]
+\centering
+\caption{Top-1 accuracy (\%, mean $\pm$ standard deviation over \authorcheck{$n$} seeds) and exact McNemar tests of HR$\rightarrow$LR distillation against each baseline (linear probe). $b$: test images that distillation classifies correctly and the baseline does not; $c$: the reverse.}
+\label{tab:stats}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Pipeline} & \textbf{Centroid} & \textbf{Linear probe} & $\boldsymbol{b}$ & $\boldsymbol{c}$ & \textbf{McNemar $p$} \\
+\midrule
+Direct LR (from scratch) & \tbd & \tbd & \tbd & \tbd & \tbd \\
+HR$\rightarrow$LR fine-tuning & \tbd & \tbd & \tbd & \tbd & \tbd \\
+HR$\rightarrow$LR distillation & \tbd & \tbd & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Controls: initialisation, compute and distillation weight}
+\label{sec:controls}
+Fine-tuning and distillation share initialisation and training budget, so their difference isolates the distillation term. Two further controls separate the effect of the teacher's \emph{initialisation} from that of the distillation \emph{target}: a randomly initialised student trained with Eq.~(\ref{eq:student}) for 20 epochs, and a compute-matched direct LR model trained for 42 epochs, the teacher's 30 plus the student's 12. A sweep over $\beta$, including $\beta = 0$, shows how sensitive the gain is to the weight of the distillation term. Table~\ref{tab:controls} reports these controls.
+
+\begin{table}[!htbp]
+\centering
+\caption{Controls (linear-probe Top-1 accuracy, \%, mean $\pm$ standard deviation over \authorcheck{$n$} seeds).}
+\label{tab:controls}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Variant} & \textbf{Init.} & \textbf{Epochs} & \textbf{Linear probe} \\
+\midrule
+Direct LR (from scratch) & random & 20 & \tbd \\
+Direct LR, compute-matched & random & 42 & \tbd \\
+Distillation from random initialisation & random & 20 & \tbd \\
+Distillation, $\beta = 0$ (= fine-tuning) & teacher & 12 & \tbd \\
+Distillation, $\beta = $ \authorcheck{0.5} & teacher & 12 & \tbd \\
+Distillation, $\beta = $ \authorcheck{1} & teacher & 12 & \tbd \\
+Distillation, $\beta = $ \authorcheck{2} & teacher & 12 & \tbd \\
+Distillation, $\beta = $ \authorcheck{5} & teacher & 12 & \tbd \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Per-identity accuracy}
+Mean accuracy can hide large differences between individuals. Fig.~\ref{fig:per_identity} shows the accuracy obtained for each of the 80 evaluation identities, and Table~\ref{tab:per_identity} gives the exact median, quartiles and range. Distillation shifts the distribution upward rather than improving only a few identities. All pipelines nevertheless show a wide spread across identities, so recognition difficulty at $16 \times 16$ remains strongly identity-dependent.
 
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=\linewidth]{fig_per_identity.png}
-    \caption{Per-identity Top-1 accuracy over the 80 evaluation identities. Each dot is one identity; boxes show the interquartile range and median, and whiskers show the minimum and maximum. The rightmost box is the HR teacher evaluated at $128 \times 128$ for reference.}
+    \caption{Per-identity linear-probe Top-1 accuracy over the $n = 80$ evaluation identities (one dot per identity). Boxes show the interquartile range and the median; whiskers show the minimum and maximum. The rightmost box is the HR teacher evaluated at $128 \times 128$ for reference.}
     \label{fig:per_identity}
 \end{figure}
 
-\subsection{Country and Gender Breakdown}
-Fig.~\ref{fig:demographic} breaks down mean accuracy by country and gender. Distillation gives the highest accuracy in seven of the eight groups; the exception is Korean males, where fine-tuning is slightly better. Korean females form the easiest group for every pipeline, including the raw-pixel baseline, which suggests that this subset is intrinsically easier rather than that the gain is specific to one model. Each group contains only 10 evaluation identities, so these group-level differences have large uncertainty \authorcheck{add bootstrap confidence intervals over identities if available}. The breakdown therefore shows that the gain of distillation is not limited to one group, but it is not sufficient to claim that the method generalises across demographic groups in general.
+\begin{table}[!htbp]
+\centering
+\caption{Per-identity linear-probe Top-1 accuracy (\%) over the 80 evaluation identities.}
+\label{tab:per_identity}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Pipeline} & \textbf{Median} & \textbf{Q1} & \textbf{Q3} & \textbf{Min} & \textbf{Max} \\
+\midrule
+Raw pixels + logistic regression & \tbd & \tbd & \tbd & \tbd & \tbd \\
+HR teacher, direct LR test & \tbd & \tbd & \tbd & \tbd & \tbd \\
+Direct LR (from scratch) & \tbd & \tbd & \tbd & \tbd & \tbd \\
+HR$\rightarrow$LR fine-tuning & \tbd & \tbd & \tbd & \tbd & \tbd \\
+HR$\rightarrow$LR distillation & \tbd & \tbd & \tbd & \tbd & \tbd \\
+HR teacher ($128 \times 128$) & \tbd & \tbd & \tbd & \tbd & \tbd \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Country and gender breakdown}
+Fig.~\ref{fig:demographic} breaks down mean accuracy by country and gender. Distillation has the highest mean accuracy in seven of the eight groups; the exception is Korean males, where fine-tuning is slightly higher. Korean females form the easiest group for every pipeline, including the raw-pixel baseline, which suggests that this subset is intrinsically easier rather than that the gain is specific to one model. Each group contains only 10 evaluation identities, so group means are uncertain. \authorcheck{Add the bootstrap 95\% confidence intervals over identities computed by analyze.py, and state whether the intervals of distillation and the baselines overlap.} The breakdown shows that the gain is not confined to one group. It does not show that the method generalises across demographic groups in general.
 
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=\linewidth]{fig_demographic.png}
-    \caption{Mean Top-1 accuracy at $16 \times 16$ for each country--gender group of the evaluation set (10 identities per group).}
+    \caption{Mean Top-1 accuracy \authorcheck{linear probe?} at $16 \times 16$ for each country--gender group of the evaluation set (10 identities per group, single run).}
     \label{fig:demographic}
 \end{figure}
 
-\subsection{Diagnostics against Pixel Memorisation}
-To check whether the gains could come from near-identical images shared between the classifier training and test sets rather than from identity features, we compared test and training images at $16 \times 16$:
-\begin{itemize}
-    \item 3.8\% of the test images have a pixel-space cosine similarity above 0.99 with at least one training image, and 3.7\% have such a match with an image of the same identity.
-    \item A 1-nearest-neighbour classifier on raw pixels reaches only 32.0\%, close to the raw-pixel logistic regression (31.8\%).
-\end{itemize}
-The distillation model (67.3\%) exceeds the 1-NN pixel classifier by 35.3 percentage points. Since near-duplicates make up only 3.8\% of the test set, they cannot account for this difference. \authorcheck{Report the accuracy of all pipelines with the 3.8\% near-duplicate test images removed (reviewer M6.5).}
+\subsection{Near-duplicate images}
+\label{sec:neardup}
+Near-identical images shared between the classifier training and test sets could inflate accuracy. In pixel space at $16 \times 16$, 3.8\% of the test images have a cosine similarity above 0.99 with at least one training image, and 3.7\% have such a match with an image of the \emph{same} identity. A 1-nearest-neighbour classifier on raw pixels reaches only 32.0\%, close to the raw-pixel logistic regression (31.8\%).
 
-\subsection{Training Dynamics}
-Fig.~\ref{fig:training_curves} shows the training loss and the accuracy on the 1,218 validation images of the backbone identities. The distillation student reaches a validation accuracy of about 54\% after 12 epochs, compared with about 44\% for fine-tuning after 12 epochs and about 43\% for the direct LR model after 20 epochs. The comparison is not compute-matched: the fine-tuning and distillation students start from a teacher that was itself trained for 30 epochs. The figure therefore shows that distillation uses the teacher's knowledge more effectively than fine-tuning for the same 12 epochs, but not that it is cheaper overall than training from scratch. The loss values are not comparable across pipelines because their objectives differ.
+These numbers rule out near-duplicates as the source of the large gap between learned embeddings and raw pixels. The comparisons that matter for this paper, however, are the much smaller gaps between distillation and training from scratch (2.5 points) and between training from scratch and fine-tuning (1.4 points). A 3.8\% subset could affect differences of this size if the pipelines handle it differently. Table~\ref{tab:results} therefore also reports accuracy with these test images removed \authorcheck{fill the columns marked $\dagger$ and state whether the ranking changes}.
+
+The difference between 3.8\% and 3.7\% means that about 0.1\% of the test images (roughly three images) match a training image of a \emph{different} identity at a cosine similarity above 0.99. These cases may indicate label noise or the same person filed under two identities. \authorcheck{Report the result of inspecting these pairs (listed in near\_duplicates.json by analyze.py) and any corrections made.}
+
+\subsection{Training dynamics}
+Fig.~\ref{fig:training_curves} shows the training loss and the Top-1 accuracy on the 1,218 validation images of the backbone identities. At epoch 12, the distillation student reaches a validation accuracy of about 54\%, compared with about 44\% for fine-tuning and about 34\% for the direct LR model, which reaches about 43\% after 20 epochs. The comparison with the direct LR model is not compute-matched, because the students start from a teacher that was itself trained for 30 epochs (Table~\ref{tab:controls} gives a compute-matched control). The loss values are not comparable across pipelines because their objectives differ.
 
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=\linewidth]{fig_training_curves.png}
-    \caption{Training dynamics. (a) Training loss per epoch. (b) Top-1 accuracy on the validation images of the 609 backbone identities. The fine-tuning and distillation students (12 epochs) start from the HR teacher; the direct LR model is trained from scratch for 20 epochs, so the curves should be compared at equal epochs (e.g.\ epoch 12).}
+    \caption{Training dynamics. (a) Training loss per epoch. (b) Top-1 accuracy on the 1,218 validation images of the 609 backbone identities. The dashed line marks epoch 12, the training length of the fine-tuning and distillation students, at which the curves should be compared.}
     \label{fig:training_curves}
 \end{figure}
 
+% =========================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Why the gain appears mainly with a linear probe}
+\label{sec:centroid_vs_probe}
+With the nearest-centroid classifier, the three adapted pipelines are within 1.2 points of each other, while the linear probe separates them by up to 3.9 points. The nearest-centroid classifier measures the geometry of the embedding space: whether images of the same person cluster around a common direction. The linear probe can, in addition, reweight embedding dimensions for the 80 evaluation identities. A plausible reading is therefore that distillation does not make LR embeddings of the same person cluster more tightly. Instead, it adds identity information that is linearly separable but not aligned with the centroid directions, for example because the student inherits dimensions that the teacher uses to separate identities at high resolution. This reading has two consequences. First, the benefit of distillation depends on a classifier being trained on enrolment images, which is common in closed-set identification but not in open-set verification. Second, the gain should be confirmed with matched probe tuning and several seeds (Section~\ref{sec:stats}) before it is attributed to the embeddings themselves. \authorcheck{Update this paragraph with the multi-seed results.}
+
+\subsection{Teacher capacity}
+In Fig.~\ref{fig:training_curves}(b), the HR teacher reaches only about 61\% Top-1 accuracy on the validation images of its own 609 training identities after 30 epochs, while its training loss falls to nearly zero (Fig.~\ref{fig:training_curves}(a)). This gap indicates strong overfitting, which is expected when a recognition backbone is trained from scratch on about 123{,}000 images of 609 identities. A teacher pretrained on a large public dataset, for example an ArcFace ResNet-50 trained on MS1MV2 or WebFace, would be both stronger and closer to common practice. The conclusions of this study may change with such a teacher, because a stronger teacher provides a more informative distillation target. \authorcheck{Report the teacher's capacity (architecture, parameters) and, if possible, repeat the distillation experiment with a public pretrained teacher (reviewer N7).}
+
 \subsection{Limitations}
 \label{sec:limitations}
-This study has several limitations. First, each pipeline was trained once, so we cannot yet separate the differences in Table~\ref{tab:results} from run-to-run variation. Second, all experiments use one curated dataset with synthetic downsampling; we have not evaluated on public LR benchmarks such as SCface \cite{grgic2011scface}, TinyFace \cite{cheng2018tinyface} or QMUL-SurvFace \cite{cheng2018survface}, nor on real-world degradations. Third, we compare only pipelines that we trained ourselves; comparisons with published cross-resolution methods \cite{ge2019selective, massoli2020crossres, shin2022attention}, quality-adaptive training \cite{kim2022adaface} and restoration-based pipelines \cite{wang2021gfpgan, zhou2022codeformer} are needed. Fourth, we report closed-set identification only and no 1:1 verification. Finally, results at $8\times8$ and $32\times32$ are not yet reported. \authorcheck{Update this paragraph with the new experiments added in the revision.}
+\authorcheck{Update this list as the new experiments are added.} The study has the following limitations. (i) All experiments use one curated dataset with synthetic downsampling. We have not evaluated on public LR benchmarks such as TinyFace \cite{cheng2018tinyface}, SCface \cite{grgic2011scface} or QMUL-SurvFace \cite{cheng2018survface}, nor on real-world degradations. (ii) We compare pipelines that we trained ourselves and have not re-implemented published cross-resolution methods \cite{ge2019selective, massoli2020crossres, shin2022attention} under our protocol. (iii) The teacher is trained from scratch on a small dataset. (iv) We report closed-set identification only, with no 1:1 verification. (v) Each demographic group contains only 10 evaluation identities. (vi) Results at $8 \times 8$ and $32 \times 32$ are not reported.
 
-\FloatBarrier
-% =========================================================================
-% SECTION 6: CONCLUSION
 % =========================================================================
 \section{Conclusion}
 \label{sec:conclusion}
 
-We compared five ways of recognising $16 \times 16$ faces under an identity-disjoint protocol on a 708-identity dataset of East and Southeast Asian faces. Applying an HR model directly to such inputs lowered linear-probe accuracy from 80.2\% to 45.4\%. Training an LR student to reproduce the embeddings of a frozen HR teacher gave the best result, 67.3\%, ahead of training from scratch (64.8\%) and fine-tuning (63.4\%), and it was the best pipeline in seven of the eight country--gender groups. Pixel-level diagnostics indicate that these gains do not come from near-duplicate images. Because the results come from single runs on one dataset, the next steps are to repeat the experiments over several seeds, to evaluate on public LR benchmarks with real-world degradations, to compare with published cross-resolution and restoration-based methods, and to extend the analysis to $8 \times 8$ and $32 \times 32$ inputs.
+We compared ways of recognising $16 \times 16$ faces under an identity-disjoint protocol on a 708-identity dataset of East and Southeast Asian faces. Applying an HR model directly to such inputs lowered linear-probe accuracy from 80.2\% to 45.4\%. Adding a feature-distillation term to HR-to-LR fine-tuning raised linear-probe accuracy from 63.4\% to 67.3\% in a single run, and distillation was also above training from scratch (64.8\%). With a nearest-centroid classifier, however, the adapted pipelines were within 1.2 points of each other, which suggests that distillation mainly adds linearly separable identity information. Near-duplicate images do not explain these results. The multi-seed, compute-matched and public-benchmark experiments outlined in this paper are needed to establish how robust these differences are. \authorcheck{Rewrite this paragraph once the new results are in.}
 
 % =========================================================================
-% DECLARATIONS (required by Elsevier; reviewer minor comment 4)
+% DECLARATIONS (CVIU Guide for Authors)
 % =========================================================================
 \section*{CRediT authorship contribution statement}
-\authorcheck{e.g.\ Chi Ngoan Le: Conceptualization, Methodology, Software, Investigation, Writing -- original draft. Hoang Vinh Truong: Supervision, Writing -- review \& editing. Quang Minh Le: Supervision, Writing -- review \& editing. Viet Tuan Le: Data curation, Validation.}
+\authorcheck{e.g.\ \textbf{Chi Ngoan Le:} Conceptualization, Methodology, Software, Investigation, Writing -- original draft. \textbf{Hoang Vinh Truong:} Supervision, Writing -- review \& editing. \textbf{Quang Minh Le:} Supervision, Writing -- review \& editing. \textbf{Viet Tuan Le:} Data curation, Validation.}
 
 \section*{Declaration of competing interest}
-The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper. \authorcheck{confirm}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper. \authorcheck{confirm; also complete the Elsevier declarations tool}
 
 \section*{Data availability}
-\authorcheck{State whether the dataset, the identity lists or download scripts, the code and the trained models will be released, and under which conditions.}
+%% CVIU applies Option C of Elsevier's research data guidelines: deposit the
+%% data in a repository and link it, or explain why it cannot be shared.
+\authorcheck{Either give the repository link for the data, identity lists, code and trained models, or explain why the face images cannot be shared (e.g.\ copyright or consent of the people shown) and what can be shared instead (identity lists, download scripts, code, trained models).}
 
 \section*{Ethics statement}
-\authorcheck{State the source of the face images, the licence or terms of use, whether consent was obtained from the people shown, and whether approval from an ethics committee was required or obtained (reviewer M6.3).}
+\authorcheck{State the source of the face images, the licence or terms of use, whether consent was obtained from the people shown, and whether approval from an ethics committee was required or obtained (reviewer N8). If the right to publish the original sample images is confirmed, set \textbackslash consentconfirmedtrue to show Fig.~1 unblurred.}
 
 \section*{Funding}
 \authorcheck{Funding sources and grant numbers, or: This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.}
 
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+%% Required by CVIU when AI tools were used to prepare the manuscript.
+During the preparation of this work the authors used Claude (Anthropic) to revise the text, restructure the manuscript in response to the reviewer's comments, relabel and replot figures from the reported results, and write analysis scripts. After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article. \authorcheck{Confirm and complete this statement with every AI tool the authors used.}
+
 \section*{Acknowledgements}
-\authorcheck{Acknowledgements, or remove this section.}
+\authorcheck{Acknowledgements, or remove this section. It must stay directly before the reference list.}
 
 % =========================================================================
-% REFERENCES
-% Uncited and off-topic entries were removed (reviewer M7.1).
-% Foundational references were added (M7.3).
-% AUTHORS: entries marked "AUTHOR CHECK" are incomplete (missing journal,
-% volume, pages or DOI). Please complete them from the published versions
-% and check the claims attributed to them (M7.2, M7.4).
+% REFERENCES -- every entry is cited. Entries marked AUTHOR CHECK are
+% incomplete; complete them from the published versions (minor 11).
 % =========================================================================
-\begin{thebibliography}{00}
+\begin{thebibliography}{99}
 
 \bibitem{liao2026meta}
   J.~Liao, X.~Xu, L.~Jiang,
@@ -411,7 +485,8 @@ The authors declare that they have no known competing financial interests or per
 \bibitem{cheng2018tinyface}
   Z.~Cheng, X.~Zhu, S.~Gong,
   Low-resolution face recognition,
-  in: Computer Vision -- ACCV 2018, Lecture Notes in Computer Science, vol. 11363, Springer, 2019, pp. 605--621.
+  in: Computer Vision -- ACCV 2018, Lecture Notes in Computer Science, vol. 11363, Springer, Cham, 2019, pp. 605--621.
+  doi:10.1007/978-3-030-20893-6\_38.
 
 \bibitem{cheng2018survface}
   Z.~Cheng, X.~Zhu, S.~Gong,
@@ -459,6 +534,12 @@ The authors declare that they have no known competing financial interests or per
   IEEE Transactions on Image Processing 28~(4) (2019) 2051--2062.
   doi:10.1109/TIP.2018.2883743.
 
+\bibitem{ge2020bridge}
+  S.~Ge, S.~Zhao, C.~Li, Y.~Zhang, J.~Li,
+  Efficient low-resolution face recognition via bridge distillation,
+  IEEE Transactions on Image Processing 29 (2020) 6898--6908.
+  doi:10.1109/TIP.2020.2995049.
+
 \bibitem{massoli2020crossres}
   F.~V. Massoli, G.~Amato, F.~Falchi,
   Cross-resolution learning for face recognition,
@@ -468,7 +549,24 @@ The authors declare that they have no known competing financial interests or per
 \bibitem{shin2022attention}
   S.~Shin, J.~Lee, J.~Lee, Y.~Yu, K.~Lee,
   Teaching where to look: Attention similarity knowledge distillation for low resolution face recognition,
-  in: Computer Vision -- ECCV 2022, Lecture Notes in Computer Science, vol. 13672, Springer, 2022, pp. 631--647.
+  in: Computer Vision -- ECCV 2022, Lecture Notes in Computer Science, vol. 13672, Springer, Cham, 2022, pp. 631--647.
+  doi:10.1007/978-3-031-19775-8\_37.
+
+\bibitem{lu2023crossres}
+  Y.~Lu, T.~Ebrahimi,
+  Cross-resolution face recognition via identity-preserving network and knowledge distillation,
+  in: IEEE International Conference on Visual Communications and Image Processing (VCIP), 2023, pp. 1--5.
+  doi:10.1109/VCIP59821.2023.10402634.
+
+\bibitem{shi2024instance}
+  R.~Shi, W.~Guo, S.~Ge,
+  Low-resolution face recognition via adaptable instance-relation distillation,
+  in: International Joint Conference on Neural Networks (IJCNN), 2024. arXiv:2409.02049.
+
+\bibitem{romero2015fitnets}
+  A.~Romero, N.~Ballas, S.~E. Kahou, A.~Chassang, C.~Gatta, Y.~Bengio,
+  FitNets: Hints for thin deep nets,
+  in: International Conference on Learning Representations (ICLR), 2015.
 
 \bibitem{kim2022adaface}
   M.~Kim, A.~K. Jain, X.~Liu,
@@ -480,11 +578,6 @@ The authors declare that they have no known competing financial interests or per
   SCface -- surveillance cameras face database,
   Multimedia Tools and Applications 51~(3) (2011) 863--879.
   doi:10.1007/s11042-009-0417-2.
-
-\bibitem{romero2015fitnets}
-  A.~Romero, N.~Ballas, S.~E. Kahou, A.~Chassang, C.~Gatta, Y.~Bengio,
-  FitNets: Hints for thin deep nets,
-  in: International Conference on Learning Representations (ICLR), 2015.
 
 \bibitem{bulat2017fan}
   A.~Bulat, G.~Tzimiropoulos,
@@ -529,7 +622,3 @@ The authors declare that they have no known competing financial interests or per
 \end{thebibliography}
 
 \end{document}
-
-\endinput
-%%
-%% End of file `elsarticle-template-num.tex'.
