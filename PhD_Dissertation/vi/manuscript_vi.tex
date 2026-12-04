@@ -35,9 +35,9 @@
 
 \title [mode = title]{Chưng cất đặc trưng xuyên độ phân giải cho nhận dạng khuôn mặt ở $16\times16$ điểm ảnh: một nghiên cứu với tập danh tính tách biệt}
 
-\author[1]{Chi Ngoan Le}
+\author[1]{Chi Ngoan Le}[orcid=0009-0003-2955-3303]
 \cormark[1]
-\ead{author@example.com}
+\ead{ngoanlc.25ai@ou.edu.vn}
 \author[1]{Hoang Vinh Truong}
 \author[1]{Quang Minh Le}
 \author[1]{Viet Tuan Le}
@@ -199,7 +199,7 @@ Thái Lan   & Nữ  & 99  & 20.507 \\
 \end{table}
 
 \paragraph{Thu thập và tuyển chọn}
-\authorcheck{Mô tả nguồn ảnh, giấy phép hoặc điều khoản sử dụng, việc có được sự đồng ý hay không, và việc có cần/đã có phê duyệt đạo đức hay chưa (phản biện N8). Mô tả bộ phát hiện và căn chỉnh khuôn mặt dùng để tạo ảnh cắt $128\times128$, và việc có loại ảnh trùng trong quá trình tuyển chọn hay không.} Khuôn mặt được lưu dưới dạng ảnh cắt $128\times128$. Ảnh đầu vào $16\times16$ được tạo từ các ảnh này bằng phép đổi kích thước bicubic của PIL (có bộ lọc chống răng cưa khi thu nhỏ), nên mọi ảnh LR được tạo theo cùng một cách. Bài báo báo cáo kết quả ở $16\times16$; cùng quy trình có thể tạo ảnh $8\times8$ và $32\times32$ \authorcheck{bổ sung các kết quả này nếu có}. Vì ảnh LR được tạo tổng hợp, kết quả không bao quát các suy giảm thực tế như nhiễu cảm biến, nhòe chuyển động hay nén (Mục~\ref{sec:limitations}).
+Ảnh do các tác giả tự thu thập từ các trang web công khai và là ảnh của người của công chúng \authorcheck{xác nhận mọi danh tính đều là người của công chúng, ví dụ diễn viên, ca sĩ}. Các tác giả không có giấy phép sử dụng các ảnh này, và người trong ảnh không được hỏi ý kiến đồng ý; ảnh chỉ dùng cho nghiên cứu phi thương mại này, không phân phối lại, và chỉ được hiển thị ở dạng làm mờ (Hình~\ref{fig:dataset_samples}; xem Tuyên bố đạo đức). \authorcheck{Mô tả bộ phát hiện và căn chỉnh khuôn mặt dùng để tạo ảnh cắt $128\times128$, và việc có loại ảnh trùng trong quá trình tuyển chọn hay không.} Khuôn mặt được lưu dưới dạng ảnh cắt $128\times128$. Ảnh đầu vào $16\times16$ được tạo từ các ảnh này bằng phép đổi kích thước bicubic của PIL (có bộ lọc chống răng cưa khi thu nhỏ), nên mọi ảnh LR được tạo theo cùng một cách. Bài báo báo cáo kết quả ở $16\times16$; cùng quy trình có thể tạo ảnh $8\times8$ và $32\times32$ \authorcheck{bổ sung các kết quả này nếu có}. Vì ảnh LR được tạo tổng hợp, kết quả không bao quát các suy giảm thực tế như nhiễu cảm biến, nhòe chuyển động hay nén (Mục~\ref{sec:limitations}).
 
 Hình~\ref{fig:dataset_samples} cho một số ảnh mẫu. Số ảnh huấn luyện trên mỗi danh tính dao động đáng kể (tối thiểu 18, trung vị 199).
 
@@ -401,10 +401,10 @@ Chúng tôi đã so sánh các cách nhận dạng khuôn mặt $16 \times 16$ t
 Các tác giả tuyên bố không có lợi ích tài chính cạnh tranh hay quan hệ cá nhân nào có thể ảnh hưởng tới công trình được báo cáo trong bài báo này. \authorcheck{xác nhận; đồng thời hoàn thành công cụ khai báo của Elsevier}
 
 \section*{Tính sẵn có của dữ liệu}
-\authorcheck{Cung cấp đường dẫn kho lưu trữ dữ liệu, danh sách danh tính, mã nguồn và mô hình đã huấn luyện, hoặc giải thích vì sao không thể chia sẻ ảnh khuôn mặt (ví dụ bản quyền hoặc sự đồng ý của người trong ảnh) và những gì có thể chia sẻ thay thế (CVIU áp dụng Option C).}
+Ảnh khuôn mặt được thu thập từ web; bản quyền thuộc về chủ sở hữu gốc và người trong ảnh không đồng ý cho phân phối lại, vì vậy không thể chia sẻ ảnh. Notebook thí nghiệm và mã phân tích có tại https://github.com/ngoanlc25ai/Dissertation (thư mục \texttt{experiments}). File phân chia dữ liệu (mã ảnh kèm danh tính, quốc gia, giới tính và tập) và trọng số mô hình đã huấn luyện được cung cấp theo yêu cầu hợp lý gửi tác giả liên hệ, cho mục đích nghiên cứu. \authorcheck{Xác nhận những gì bạn sẵn sàng chia sẻ: danh sách tên danh tính, file phân chia, trọng số mô hình.}
 
 \section*{Tuyên bố đạo đức}
-\authorcheck{Nêu nguồn ảnh khuôn mặt, giấy phép hoặc điều khoản sử dụng, việc có được sự đồng ý của người trong ảnh hay không, và việc có cần/đã có phê duyệt của hội đồng đạo đức hay chưa (phản biện N8).}
+Nghiên cứu sử dụng ảnh khuôn mặt của người của công chúng do các tác giả thu thập từ các trang web công khai. Không có dữ liệu mới nào được thu thập từ người tham gia; người trong ảnh không được liên hệ và không đồng ý cho việc sử dụng này. \authorcheck{Nêu việc có tham vấn hội đồng đạo đức hoặc nhà trường hay không: ví dụ ``Nghiên cứu không được hội đồng đạo đức xét duyệt vì Trường Đại học Mở TP.HCM không yêu cầu xét duyệt đạo đức đối với nghiên cứu trên ảnh công khai'', hoặc ghi số phê duyệt.} Để hạn chế rủi ro quyền riêng tư, ảnh chỉ được các tác giả lưu giữ và chỉ dùng cho nghiên cứu phi thương mại này; ảnh không được phân phối lại, danh tính người trong ảnh không được nêu, và ảnh mẫu ở Hình~\ref{fig:dataset_samples} được làm mờ. Nhận dạng khuôn mặt từ ảnh giám sát độ phân giải thấp có thể bị lạm dụng để nhận diện và theo dõi người trái phép; các phương pháp nghiên cứu ở đây chỉ nên được triển khai theo đúng pháp luật và có sự giám sát phù hợp.
 
 \section*{Tài trợ}
 \authorcheck{Nguồn tài trợ và mã số đề tài, hoặc: Nghiên cứu này không nhận tài trợ cụ thể nào từ các cơ quan tài trợ công, thương mại hay phi lợi nhuận.}
