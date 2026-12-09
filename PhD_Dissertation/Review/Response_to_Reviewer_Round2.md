@@ -37,10 +37,15 @@ The former contribution 3 ("the strongest of the five pipelines") is now present
 
 We wrote `experiments/round2_analysis/analyze.py`, which computes all of these from saved embeddings. It uses the same classifier protocol for every pipeline. It has been tested on synthetic data (`make_toy_data.py`).
 
-**[AUTHOR ACTION]** — minimum for the next round, all using existing data and code:
+**Status after the first round-3 run (training seed 42).** The run was a complete retraining with the round-3 notebook and exported the 16×16 pixels, so item 3 below is done. All single-run numbers, Figs. 2–6 and Tables 3, 4 and 6 now come from this run, recomputed with `analyze.py`:
+- Linear probe: distillation 67.3%, direct LR 64.4%, fine-tuning 64.5%, HR teacher 80.6% (128 px) and 44.9% (16 px). Exact McNemar, distillation vs. direct LR: 392 vs. 297 discordant images, p = 3.4×10⁻⁴; vs. fine-tuning: 264 vs. 171, p = 9.6×10⁻⁶; fine-tuning vs. direct LR: p = 0.97.
+- GPU training is not bitwise deterministic: compared with the earlier run that produced the round-2 numbers, linear-probe accuracies moved by up to 1.0 point per pipeline. The most visible change is fine-tuning (63.4% → 64.5%), so the round-2 statement that fine-tuning is *below* training from scratch is replaced by "the same as". The distillation gain (about 3 points over both) is unchanged. Section 4.3 states this.
+- scikit-learn versions change probe values by at most 0.4 points; the paper reports `analyze.py` values throughout.
+
+**[AUTHOR ACTION]** — remaining for the next round:
 1. Train `direct_lr`, `finetune` and `kd` with ≥3 seeds and export the embeddings. `analyze.py` then gives mean ± std and the McNemar tests (N2.1).
 2. Restore the 16×16 images with the CodeFormer/GFPGAN notebooks already in the repository, embed them with the HR teacher, and export the result as pipeline `restore_codeformer` (N2.4).
-3. Export the 16×16 pixel arrays (`pixels/`). This gives the near-duplicate analysis and the exact per-identity statistics (N2.5).
+3. ~~Export the 16×16 pixel arrays~~ — done; near-duplicate analysis and per-identity statistics (N2.5) are filled in.
 
 Also needed, for framing (b): a published cross-resolution baseline (N2.2) and TinyFace closed-set identification (N2.3).
 
@@ -80,11 +85,12 @@ Checking the code also revealed three places where the round-2 text **did not ma
 - Section 4.1 now describes the curation: faces were cropped with DeepFace (OpenCV Haar-cascade backend), rotated so the eyes are horizontal, without five-point landmark alignment, and duplicates were **not** removed during curation. The near-duplicate analysis is therefore the only control for duplicates, and it reports both thresholds (3.8% of test images above cosine 0.99, 7.2% above 0.95). The crude detection and alignment are added as limitation (vii).
 
 **Response.** We agree that the earlier argument addressed the wrong comparison. Section 5.6 has been rewritten:
-- It now states that near-duplicates rule out only the gap between learned embeddings and raw pixels, not the 2.5- and 1.4-point gaps the paper relies on.
+- It now states that near-duplicates rule out only the gap between learned embeddings and raw pixels, not the roughly 3-point gaps between the adapted pipelines that the paper relies on.
 - Table 3 now has columns for accuracy without near-duplicate test images.
-- It notes that the 3.8% vs. 3.7% figures imply about three cross-identity near-duplicates, which may indicate label noise. `analyze.py` lists these pairs in `near_duplicates.json` for inspection.
+- The † columns are filled: removing the 124 near-duplicate test images lowers every linear-probe accuracy by 0.5–0.9 points and does not change the ranking (distillation 66.8%, fine-tuning 63.8%, direct LR 63.6%).
+- There are two cross-identity near-duplicates. Both link the same two identities, and the 16×16 images are identical pixel for pixel, so one photograph is filed under two people.
 
-**[AUTHOR ACTION]** Fill the † columns. Inspect the cross-identity pairs and report any label corrections.
+**[AUTHOR ACTION]** Inspect the two cross-identity pairs at full resolution (test images 62200 and 65731; their matches 65633 and 62268 in the training split) and report whether they show both people or are labelling errors.
 
 ### N6. Nearest-centroid vs. linear probe
 
@@ -125,8 +131,8 @@ The Ethics statement now states that no ethics committee approval was sought. Da
 | 2 | Fig. 5 labels, naming | Axis now reads "China male", "Korea female" and so on, consistent with Table 2. Pipeline names are harmonised across Tables 1/3, Figs. 2–6 and the text ("HR teacher, direct LR test", "HR→LR fine-tuning", "HR→LR distillation (ours)"). Gender labels are defined in Section 4.1, following the SAGER guidance in the CVIU guide. |
 | 3 | "7 of 8 groups" in Abstract/Highlights | Removed from both. It stays only in Section 5.5, with the uncertainty discussion. |
 | 4 | Fig. 2 lines | Redrawn with markers only and spread out so the markers no longer overlap; the caption explains why there are no lines. No 8×8 or 32×32 results exist; the text now says that all results are at 16×16, and this is listed as limitation (vi). |
-| 5 | Fig. 6 | Epoch 12 marked with a dashed line; panel title "(b) Validation accuracy"; axis "Top-1 validation accuracy (%)"; legend names harmonised. |
-| 6 | Fig. 4 | Caption gives *n* = 80; new Table 6 holds exact medians and quartiles (to be filled by `analyze.py`). |
+| 5 | Fig. 6 | Redrawn from the round-3 run: panel titles "(a) Training loss" and "(b) Validation accuracy", axis "Top-1 accuracy (%)", legend names harmonised; the caption states each pipeline's training length. |
+| 6 | Fig. 4 | Redrawn from the round-3 run; caption gives *n* = 80 and the whisker rule; Table 6 gives the exact medians, quartiles and range. Fig. 5 now shows 95% bootstrap intervals over identities. |
 | 7 | Raw-pixel baseline | Explained in Section 5.1 from the code: both resolutions are reduced to 128 PCA components, and 128×128 images are first area-averaged to 32×32, so the two feature sets carry almost the same low-frequency information. |
 | 8 | Table 1 | The teacher is now one row with two test resolutions. |
 | 9 | Student head initialisation | The head is copied from the teacher and trained further (Section 3.3). |
