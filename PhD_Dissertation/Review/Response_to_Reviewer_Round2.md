@@ -26,7 +26,7 @@ Framing (b) also calls for the breadth listed in N2. This revision adds three tr
 ### N2. Missing experiments
 
 **Response.** The manuscript now has a place for every requested result:
-- Table 3 gains columns without near-duplicates and a restoration-baseline row.
+- Table 3 gains columns without near-duplicates (the restoration-baseline row will be added once it is run).
 - New Table 4 holds the mean ± std over seeds and the McNemar tests.
 - New Table 5 holds the controls.
 - New Table 6 holds the per-identity statistics.
