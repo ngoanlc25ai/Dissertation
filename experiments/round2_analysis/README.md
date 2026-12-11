@@ -59,3 +59,11 @@ Please also send the following, so the `[AUTHOR CHECK]` items in the manuscript 
 - face detector/aligner, de-duplication procedure and downsampling kernel;
 - the 19 identities and 155 images that are in neither split;
 - the explanation for the raw-pixel logistic regression giving ≈ 31.8–31.9% at both resolutions (e.g. PCA? regularisation?).
+
+## Round 4 (reviewer report round 3)
+
+`analyze_round4.py` recomputes every table from the saved embeddings with the probe grid extended to C ≤ 1000,
+with the two duplicated photographs removed (`--exclude-img 62200 65731 65633 62268`), and adds 1:1 verification
+(ROC AUC, TAR@FAR), the separation d', and a nearest-centroid classifier on whitened embeddings.
+`analyze.py` is unchanged, so the round-3 numbers remain reproducible. Outputs: `results_round4/`
+(`mcnemar_holm.csv` lists all McNemar tests with Holm-adjusted p-values).

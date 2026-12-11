@@ -33,7 +33,9 @@ FIXED = {
     ("kd_r16", 16): "kd",
     ("kdrand_r16", 16): "kd_randinit",
     ("direct42_r16", 16): "direct_lr_42ep",
-    ("codeformer", 16): "restore_codeformer",     # CodeFormer-restored 16x16 images embedded by the HR teacher
+    ("codeformer", 16): "restore_codeformer",
+    ("ftsched_r16", 16): "finetune_sched20",      # R2.2: teacher init, 20 epochs at LR 0.1
+    ("kdsched_r16", 16): "kd_sched20",     # CodeFormer-restored 16x16 images embedded by the HR teacher
 }
 COUNTRY = {"Chinese": "China", "Japan": "Japan", "Korea": "Korea", "Thailand": "Thailand"}
 GENDER = {"boys": "male", "girls": "female"}
