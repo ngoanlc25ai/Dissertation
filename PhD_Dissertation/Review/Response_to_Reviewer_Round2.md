@@ -37,13 +37,21 @@ The former contribution 3 ("the strongest of the five pipelines") is now present
 
 We wrote `experiments/round2_analysis/analyze.py`, which computes all of these from saved embeddings. It uses the same classifier protocol for every pipeline. It has been tested on synthetic data (`make_toy_data.py`).
 
-**Status after the first round-3 run (training seed 42).** The run was a complete retraining with the round-3 notebook and exported the 16×16 pixels, so item 3 below is done. All single-run numbers, Figs. 2–6 and Tables 3, 4 and 6 now come from this run, recomputed with `analyze.py`:
-- Linear probe: distillation 67.3%, direct LR 64.4%, fine-tuning 64.5%, HR teacher 80.6% (128 px) and 44.9% (16 px). Exact McNemar, distillation vs. direct LR: 392 vs. 297 discordant images, p = 3.4×10⁻⁴; vs. fine-tuning: 264 vs. 171, p = 9.6×10⁻⁶; fine-tuning vs. direct LR: p = 0.97.
-- GPU training is not bitwise deterministic: compared with the earlier run that produced the round-2 numbers, linear-probe accuracies moved by up to 1.0 point per pipeline. The most visible change is fine-tuning (63.4% → 64.5%), so the round-2 statement that fine-tuning is *below* training from scratch is replaced by "the same as". The distillation gain (about 3 points over both) is unchanged. Section 4.3 states this.
-- scikit-learn versions change probe values by at most 0.4 points; the paper reports `analyze.py` values throughout.
+**Status after round 3: three training runs and all controls.** GPU training is not bitwise deterministic, so each complete retraining with seed 42 gives a different model. We now have three complete runs of the teacher and the three adapted pipelines on the same split and test images (run 1: the round-2 manuscript, accuracies only; runs 2 and 3: saved embeddings). Run 3 also contains every N4 control and is the reference run for Tables 3, 5, 6 and Figs. 2–6. Table 4 compares the runs.
+
+| Linear probe (%) | Run 1 | Run 2 | Run 3 | Mean ± SD |
+|---|---|---|---|---|
+| Direct LR (scratch) | 64.8 | 64.4 | 67.1 | 65.4 ± 1.5 |
+| Fine-tuning | 63.4 | 64.5 | 64.6 | 64.2 ± 0.7 |
+| Distillation (β = 4) | 67.3 | 67.3 | 67.8 | 67.5 ± 0.3 |
+
+- **Distillation vs. fine-tuning:** +3.9, +2.8, +3.2 points; exact McNemar p = 9.6×10⁻⁶ (run 2) and 8.1×10⁻⁷ (run 3). This gain is consistent.
+- **Distillation vs. training from scratch:** +2.5, +2.9, +0.6 points; p = 3.4×10⁻⁴ (run 2) but p = 0.47 (run 3). This gain is **not** consistent, because the scratch model varies by about 3 points between runs.
+- We therefore **withdraw the round-2 claim that distillation outperforms training from scratch.** Abstract, highlights, results, discussion and conclusion now state that distillation consistently beats fine-tuning and is at least as accurate as training from scratch, and that more seeds are needed to decide the latter comparison.
+- scikit-learn versions change probe values by at most 0.4 points; the paper reports `analyze.py` values for runs 2 and 3.
 
 **[AUTHOR ACTION]** — remaining for the next round:
-1. Train `direct_lr`, `finetune` and `kd` with ≥3 seeds and export the embeddings. `analyze.py` then gives mean ± std and the McNemar tests (N2.1).
+1. ~~Three runs of `direct_lr`, `finetune` and `kd`~~ — done (Table 4). Seeds 43 and 44 would add two more runs and help decide distillation vs. training from scratch (N2.1).
 2. Restore the 16×16 images with the CodeFormer/GFPGAN notebooks already in the repository, embed them with the HR teacher, and export the result as pipeline `restore_codeformer` (N2.4).
 3. ~~Export the 16×16 pixel arrays~~ — done; near-duplicate analysis and per-identity statistics (N2.5) are filled in.
 
@@ -70,7 +78,7 @@ Checking the code also revealed three places where the round-2 text **did not ma
 
 `analyze.py` was changed to use exactly the notebook's protocol. On synthetic data it reproduces the notebook's accuracy table (11/11 values).
 
-**How β = 4 was chosen.** β = 4 was set heuristically before the experiments, to give the distillation term a weight comparable to the classification loss. It was not obtained by a search, and we say so in Section 3. To show that the conclusion does not rest on this choice, Section 5.3 and Table 5 now report a sweep over β ∈ {0, 1, 2, 4, 8} at training seed 42. β = 0 is exactly the fine-tuning pipeline and β = 4 is the main distillation model, so only β = 1, 2 and 8 are newly trained. β is selected by linear-probe accuracy on the validation split of the evaluation identities, with monitor accuracy on the training identities as a tie-breaker; test accuracy is only reported. Each β is compared with fine-tuning on the same test images with an exact McNemar test. **[AUTHOR ACTION]** Fill in Table 5 and state which β the validation split selects.
+**How β = 4 was chosen.** β = 4 was set heuristically before the experiments, to give the distillation term a weight comparable to the classification loss. It was not obtained by a search, and we say so in Section 3; it remains the main setting. Table 5 now reports a sweep over β ∈ {0, 1, 2, 4, 8} (run 3), with β selected by linear-probe accuracy on the validation split (probe fitted on the training split only) and test accuracy only reported. Validation accuracy rises with β (62.5, 64.1, 66.0, 65.9, 66.8%), so the validation split selects **β = 8**, not 4. On the test split β = 8 reaches 68.7% (β = 4: 67.8%; difference p = 0.08). Every β ≥ 2 is significantly above fine-tuning. The paper states that the heuristic value is not the validation optimum and that larger weights were not tested.
 
 ### N4. Controls
 
@@ -78,7 +86,10 @@ Checking the code also revealed three places where the round-2 text **did not ma
 - Section 3.4 and the abstract now present fine-tuning vs. distillation as a clean ablation of the distillation term, and note that β = 0 recovers fine-tuning.
 - New Section 5.3 and Table 5 set up the requested controls: random initialisation + distillation (20 epochs), compute-matched direct LR (42 epochs = 30 + 12), and a β sweep including β = 0.
 
-**[AUTHOR ACTION]** Run these variants. The round-3 notebook already contains them: set `RUN_PLAN['kd_rand']`, `['direct42']` and `['kd_beta']` (see `experiments/kaggle/README.md`).
+All three controls have been run (run 3, Table 5):
+- **Distillation from random initialisation** (20 epochs): 69.6%, the best model; above direct LR for the same 20 epochs (67.1%, p = 0.001) and above teacher-initialised distillation (67.8%, p = 0.010). The gain therefore comes from the distillation **target**, not from the teacher initialisation; a new Section 6.2 discusses this.
+- **Compute-matched direct LR** (42 epochs): 63.9%, below the 20-epoch model (p = 3.7×10⁻⁵) and below distillation (p = 3.5×10⁻⁶); its training loss reaches nearly zero, so longer training overfits.
+- **β sweep:** see N3.
 
 ### N5. Near-duplicates
 
@@ -94,15 +105,15 @@ Checking the code also revealed three places where the round-2 text **did not ma
 
 ### N6. Nearest-centroid vs. linear probe
 
-**Response.** New Section 6.1 discusses this, adopting the reviewer's reading: distillation appears to add linearly separable identity information rather than changing the geometry of the embedding space. We draw two consequences:
+**Response.** Section 6.1 discusses this, adopting the reviewer's reading. With three runs the pattern is clearer: under the nearest-centroid classifier distillation never improves on the other adapted pipelines (in run 3 it is the lowest), while under the linear probe it consistently beats fine-tuning: distillation appears to add linearly separable identity information rather than changing the geometry of the embedding space. We draw two consequences:
 - the benefit depends on a classifier trained on enrolment images, which suits closed-set identification but not open-set verification;
-- the gain must be confirmed with matched probe tuning and seeds before it is attributed to the embeddings.
+- probe tuning is matched across pipelines (N3), and the gain over fine-tuning holds in all three runs.
 
 The Abstract and Conclusion now report the centroid result alongside the probe result, so the gain is no longer presented as a property of the embeddings alone.
 
 ### N7. Teacher capacity
 
-**Response.** New Section 6.2 discusses the teacher's overfitting (about 61% validation accuracy on its own identities against near-zero training loss). It explains why a public pretrained teacher could change the conclusions, and lists the teacher as a limitation.
+**Response.** New Section 6.3 discusses the teacher's overfitting (about 79% validation accuracy on its own identities in run 3, against near-zero training loss). It explains why a public pretrained teacher could change the conclusions, and lists the teacher as a limitation.
 
 **[AUTHOR ACTION]** Report the teacher's architecture and parameter count. If possible, repeat the distillation with a public ArcFace teacher (`kd_pretrained_teacher` in the analysis README).
 
@@ -162,7 +173,7 @@ The Ethics statement now states that no ethics committee approval was sought. Da
 
 1. *How is a 16×16 image fed to the network?* It is bicubically upsampled to 112×112, the input size of every model (Section 3.1).
 2. *Is the teacher trained only on the 609 identities?* Yes. It is trained from random initialisation, without external weights, on the 609 backbone identities only (Section 3.2).
-3. *Does the gain persist when β varies; what does β = 0 give?* β = 0 is by definition fine-tuning (Section 3). Table 5 reports β ∈ {0, 1, 2, 4, 8}, with β selected on the validation split and McNemar tests against β = 0. **[AUTHOR ACTION]** Run it and fill in the values.
+3. *Does the gain persist when β varies; what does β = 0 give?* β = 0 is by definition fine-tuning (Section 3). Table 5 reports β ∈ {0, 1, 2, 4, 8}. The gain grows with β; the validation split selects β = 8, and every β ≥ 2 is significantly above β = 0 (fine-tuning) on the test split.
 4. *Were the classifier hyperparameters tuned separately?* No. The notebook applies the same *C* grid and selection rule to every pipeline (Section 3.5).
 5. *The 19 identities and 155 images?* These are identities with fewer than 20 images. They are excluded before the split (Section 4.2).
 6. *Plan and time scale?* **[AUTHOR ACTION]** Proposed order:
