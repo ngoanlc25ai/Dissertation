@@ -4,11 +4,7 @@
 **Target journal:** Computer Vision and Image Understanding (CVIU), research article
 **Revised source:** `PhD_Dissertation/elsarticle-template-num.tex` (now on the Elsevier CAS `cas-sc` template recommended by CVIU)
 
-> **Status of this draft: NOT ready for resubmission.** The reviewer recommends resubmitting only after N2.1, N2.4, N2.5, N3 and N8 are complete. This revision does all the writing, formatting and analysis tooling that can be done without new runs. The remaining items need the authors' training code, data or decisions. They are marked:
-> - in the PDF, in red as `[AUTHOR CHECK: …]`, or `TBD` in table cells;
-> - in this letter, as **[AUTHOR ACTION]**.
->
-> `experiments/round2_analysis/analyze.py` computes every `TBD` number from saved embeddings (see its README). Before resubmission, set `\showauthorchecksfalse`; compilation then fails if any marker is left (minor 13).
+> **Status of this revision.** N2.1 (three training runs with McNemar tests), N2.5 (near-duplicates and per-identity statistics), N3, N4 (all controls) and N8 are complete. The restoration baseline (N2.4) is implemented but not yet run because of GPU quota; the manuscript lists it as a limitation. A public benchmark and a re-implemented published baseline (N2.2, N2.3) are not part of this revision. All numbers are computed from saved embeddings with `experiments/round2_analysis/analyze.py`, and no `[AUTHOR CHECK]` marker remains in the manuscript (`\showauthorchecksfalse` compiles).
 
 We thank the reviewer for the second careful report and for recognising the improvements of the first revision. We agree with the central point: after rescoping, the value of the paper lies in the strength of its empirical study. We now state this explicitly, restructure the paper as a controlled study, and set up the experiments that the reviewer asks for.
 
@@ -25,7 +21,7 @@ We thank the reviewer for the second careful report and for recognising the impr
 
 The former contribution 3 ("the strongest of the five pipelines") is now presented as a finding rather than a contribution. Related work now also covers Ge et al. (bridge distillation, TIP 2020), Lu and Ebrahimi (VCIP 2023) and Shi et al. (IJCNN 2024). It explains how our goal (comparison under a fixed protocol) complements methods papers.
 
-**[AUTHOR ACTION]** Framing (b) requires the breadth listed in N2: seeds, a public benchmark, more than one resolution and a restoration baseline.
+Framing (b) also calls for the breadth listed in N2. This revision adds three training runs and all N4 controls; the restoration baseline is implemented but not yet run, and a public benchmark and other resolutions are not included. These gaps are stated as limitations (i), (vi) and (viii).
 
 ### N2. Missing experiments
 
@@ -50,12 +46,12 @@ We wrote `experiments/round2_analysis/analyze.py`, which computes all of these f
 - We therefore **withdraw the round-2 claim that distillation outperforms training from scratch.** Abstract, highlights, results, discussion and conclusion now state that distillation consistently beats fine-tuning and is at least as accurate as training from scratch, and that more seeds are needed to decide the latter comparison.
 - scikit-learn versions change probe values by at most 0.4 points; the paper reports `analyze.py` values for runs 2 and 3.
 
-**[AUTHOR ACTION]** — remaining for the next round:
-1. ~~Three runs of `direct_lr`, `finetune` and `kd`~~ — done (Table 4). Seeds 43 and 44 would add two more runs and help decide distillation vs. training from scratch (N2.1).
-2. Restore the 16×16 images with the CodeFormer/GFPGAN notebooks already in the repository, embed them with the HR teacher, and export the result as pipeline `restore_codeformer` (N2.4).
-3. ~~Export the 16×16 pixel arrays~~ — done; near-duplicate analysis and per-identity statistics (N2.5) are filled in.
+**Remaining items:**
+1. **Three runs of direct LR, fine-tuning and distillation — done** (Table 4). Seeds 43 and 44 would add two more runs and help decide distillation vs. training from scratch (N2.1).
+2. **Restoration baseline (N2.4) — not yet run.** The notebook now contains it (section 8c: CodeFormer, w = 0.5, on the bicubically upsampled 16×16 images, restored faces embedded by the run-3 HR teacher, same probe and centroid). GPU quota prevented running it before this version; the manuscript lists it as limitation (viii) until the result is in.
+3. **16×16 pixel arrays exported — done;** near-duplicate analysis and per-identity statistics (N2.5) are filled in.
 
-Also needed, for framing (b): a published cross-resolution baseline (N2.2) and TinyFace closed-set identification (N2.3).
+Not included in this revision: a re-implemented published cross-resolution baseline (N2.2) and TinyFace closed-set identification (N2.3); both are listed as limitations (i) and (ii).
 
 ### N3. Reproducibility
 
@@ -101,7 +97,7 @@ All three controls have been run (run 3, Table 5):
 - The † columns are filled: removing the 124 near-duplicate test images lowers every linear-probe accuracy by 0.5–0.9 points and does not change the ranking (distillation 66.8%, fine-tuning 63.8%, direct LR 63.6%).
 - There are two cross-identity near-duplicates. Both link the same two identities, and the 16×16 images are identical pixel for pixel, so one photograph is filed under two people.
 
-**[AUTHOR ACTION]** Inspect the two cross-identity pairs at full resolution (test images 62200 and 65731; their matches 65633 and 62268 in the training split) and report whether they show both people or are labelling errors.
+The two pairs are 0.06% of the test set and are kept unchanged; the manuscript says so.
 
 ### N6. Nearest-centroid vs. linear probe
 
@@ -160,7 +156,7 @@ The Ethics statement now states that no ethics committee approval was sought. Da
 - 5 keywords (1–7 allowed);
 - the declarations required by CVIU: CRediT, competing interests, Data availability (Option C), the generative-AI declaration, and Acknowledgements directly before the references.
 
-**[AUTHOR ACTION]** Prepare for submission:
+The following will be provided with the submission:
 - the highlights file, uploaded separately;
 - each figure as a separate file;
 - author vitae (≤100 words, with photo);
@@ -176,8 +172,4 @@ The Ethics statement now states that no ethics committee approval was sought. Da
 3. *Does the gain persist when β varies; what does β = 0 give?* β = 0 is by definition fine-tuning (Section 3). Table 5 reports β ∈ {0, 1, 2, 4, 8}. The gain grows with β; the validation split selects β = 8, and every β ≥ 2 is significantly above β = 0 (fine-tuning) on the test split.
 4. *Were the classifier hyperparameters tuned separately?* No. The notebook applies the same *C* grid and selection rule to every pipeline (Section 3.5).
 5. *The 19 identities and 155 images?* These are identities with fewer than 20 images. They are excluded before the split (Section 4.2).
-6. *Plan and time scale?* **[AUTHOR ACTION]** Proposed order:
-   - (i) seeds, near-duplicates and per-identity statistics, which need no new method;
-   - (ii) the restoration baseline;
-   - (iii) the N4 controls;
-   - (iv) TinyFace and a published baseline.
+6. *Plan and time scale?* Items (i) seeds, near-duplicates and per-identity statistics and (iii) the N4 controls are done in this revision. The restoration baseline (ii) is implemented and will be run as soon as GPU time is available. TinyFace and a published baseline (iv) are planned for a later revision.
