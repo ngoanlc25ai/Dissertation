@@ -35,7 +35,7 @@
 
 %% Marker for information that must come from the authors.
 \newif\ifshowauthorchecks
-\showauthorchecksfalse
+\showauthorcheckstrue
 \newcommand{\authorcheck}[1]{%
   \ifshowauthorchecks
     \textcolor{red}{\textbf{[AUTHOR CHECK:} #1\textbf{]}}%
@@ -75,21 +75,21 @@
     postcode={700000},
     country={Vietnam}}
 
-\cortext[cor1]{Corresponding author.}
+\cortext[1]{Corresponding author.}
 
 %% Abstract: at most 250 words (CVIU Guide for Authors).
 \begin{abstract}
-Faces in surveillance footage are often only a few pixels wide, and recognition models trained on high-resolution (HR) faces degrade sharply on such inputs. Methods that transfer knowledge from an HR teacher to a low-resolution (LR) student are evaluated with different backbones, data and protocols, so it is hard to tell which ingredient helps. We present a controlled, identity-disjoint study of HR-to-LR transfer at $16\times16$ pixels. On a curated dataset of 708 identities from four East and Southeast Asian countries, all backbones are trained on 609 identities and recognition is evaluated on 80 other identities. We compare a raw-pixel classifier, an HR model applied directly to LR inputs, an LR model trained from scratch, HR-to-LR fine-tuning, and HR-to-LR feature distillation, in which the student also reproduces the frozen teacher's embedding of the HR image. Applying the HR model directly to $16\times16$ inputs lowers linear-probe Top-1 accuracy from 82.1\% to 44.8\%. Across three training runs, adding the distillation term to fine-tuning raises linear-probe accuracy by 2.8 to 3.9 percentage points (exact McNemar $p < 10^{-5}$ in both runs tested). Its advantage over an LR model trained from scratch, however, ranges from 0.6 to 2.9 points and is not significant in one run, because the scratch model itself varies by about 3 points between runs. A randomly initialised student trained with distillation reaches the highest accuracy (69.6\%), so the gain comes from the distillation target, not from the teacher initialisation. With a nearest-centroid classifier, distillation brings no gain.
+Faces in surveillance footage are often only a few pixels wide, and recognition models trained on high-resolution (HR) faces degrade sharply on such inputs. Methods that transfer knowledge from an HR teacher to a low-resolution (LR) student are evaluated with different backbones, data and protocols, so it is hard to tell which ingredient helps. We present a controlled, identity-disjoint study of HR-to-LR transfer at $16\times16$ pixels. On a curated dataset of 708 identities from four East and Southeast Asian countries, all backbones are trained on 609 identities and recognition is evaluated on 80 other identities. We compare a raw-pixel classifier, an HR model applied directly to LR inputs, an LR model trained from scratch, HR-to-LR fine-tuning, and HR-to-LR feature distillation, in which the student also reproduces the frozen teacher's embedding of the HR image. Applying the HR model directly to $16\times16$ inputs lowers linear-probe Top-1 accuracy from 82.1\% to 44.6\%. In three training runs with the same seed, adding the distillation term to fine-tuning raises linear-probe accuracy by 3.1 to 3.9 percentage points (exact McNemar $p < 10^{-5}$ in both runs tested). Its advantage over an LR model trained from scratch ranges from 0.5 to 3.3 points and is not significant in one run. Distillation also raises 1:1 verification AUC by 0.02 to 0.03 in both runs tested. In one run, a randomly initialised student trained with distillation reached the highest accuracy (69.7\%); this comparison is confounded with the training schedule and still needs replication.
 \end{abstract}
 
 %% Highlights: 3-5 bullets, at most 85 characters each, including spaces.
 %% CVIU also asks for them as a separate file with "highlights" in its name.
 \begin{highlights}
 \item Identity-disjoint study of HR-to-LR transfer for 16$\times$16 face recognition
-\item An HR model tested directly on 16$\times$16 faces drops from 82.1\% to 44.8\%
-\item Distillation beats fine-tuning by 2.8--3.9 points in each of three runs
-\item Its gain over training from scratch is not consistent across training runs
-\item Distillation from random initialisation gives the best accuracy (69.6\%)
+\item An HR model tested directly on 16$\times$16 faces drops from 82.1\% to 44.6\%
+\item Distillation beats fine-tuning by 3.1--3.9 points in three training runs
+\item Its gain over training from scratch is not consistent across runs
+\item Distillation also improves 1:1 verification and identity separation
 \end{highlights}
 
 %% Keywords: 1-7 (CVIU Guide for Authors).
@@ -115,7 +115,7 @@ The contributions of this paper are as follows:
 \begin{itemize}
     \item \textbf{An identity-disjoint protocol at $16\times16$ pixels.} On a curated dataset of 708 identities from four East and Southeast Asian countries, backbones are trained on 609 identities and recognition is evaluated on 80 other identities. The dataset composition and its imbalance are reported in full.
     \item \textbf{A controlled comparison of HR-to-LR transfer strategies.} Five pipelines are compared under the same protocol. HR-to-LR fine-tuning and HR-to-LR distillation share initialisation and training budget and differ only in the distillation term, which makes their comparison an ablation of that term (Section~\ref{sec:pipelines}). Further controls separate the distillation target from the teacher initialisation, match the training compute and vary the distillation weight (Section~\ref{sec:controls}).
-    \item \textbf{An analysis of how robust the gain is and where it appears.} We repeat the main pipelines in three training runs and test every comparison with exact McNemar tests. The gain of distillation over fine-tuning is consistent, whereas its gain over training from scratch is not. We also compare nearest-centroid and linear-probe classification, per-identity and per-group accuracy, and the effect of near-duplicate images (Sections~\ref{sec:stats}--\ref{sec:neardup} and~\ref{sec:centroid_vs_probe}).
+    \item \textbf{An analysis of how robust the gain is and where it appears.} We repeat the main pipelines in three training runs and test every comparison with exact McNemar tests. The gain of distillation over fine-tuning is consistent, whereas its gain over training from scratch is not. We also compare nearest-centroid and linear-probe classification, analyse the embedding space and 1:1 verification, and report per-identity and per-group accuracy and the effect of near-duplicate images (Sections~\ref{sec:stats}--\ref{sec:neardup} and~\ref{sec:centroid_vs_probe}).
 \end{itemize}
 
 The remainder of the paper is organised as follows. Section~\ref{sec:related_work} reviews related work. Section~\ref{sec:method} defines the pipelines and the evaluation protocol. Section~\ref{sec:experiments} describes the dataset and the experimental setup. Section~\ref{sec:results} presents the results, and Section~\ref{sec:discussion} discusses their interpretation and limitations. Section~\ref{sec:conclusion} concludes the paper.
@@ -141,12 +141,12 @@ An alternative to learning LR features is to restore the face first. Face super-
 Let $x^{H} \in \mathbb{R}^{128 \times 128 \times 3}$ be an HR face image of identity $y$, and let $x^{L} = \mathcal{D}(x^{H}) \in \mathbb{R}^{16 \times 16 \times 3}$ be its LR version obtained with a downsampling operator $\mathcal{D}$ (Section~\ref{sec:dataset}). A face recognition model $f(\cdot)$ maps an image to an embedding $z \in \mathbb{R}^{d}$, with $d = 512$. At test time only $x^{L}$ is available. All models share one architecture and one input size: every image, whether $16\times16$ or $128\times128$, is resized with bicubic interpolation to $112\times112$ before it enters the network. The ``HR teacher, direct LR test'' baseline therefore feeds the bicubically upsampled $16\times16$ image to the unchanged teacher.
 
 \subsection{HR teacher}
-The teacher $f_T$ is a ResNet-18 \cite{he2016resnet} convolutional body followed by an embedding layer (batch normalisation, dropout 0.2, a fully connected layer and a second batch normalisation), with about 24.0\,M parameters in total, 12.8\,M of which are in the fully connected embedding layer. It is trained from random initialisation, without any external pretrained weights, on the HR images of the 609 backbone identities only. Training uses an ArcFace classification head \cite{deng2019arcface}:
+The teacher $f_T$ is a ResNet-18 \cite{he2016resnet} convolutional body followed by an embedding layer (batch normalisation, dropout 0.2, a fully connected layer and a second batch normalisation), with about 24.0\,M parameters in total, 12.8\,M of which are in the fully connected embedding layer. It is trained from random initialisation, without any external pretrained weights, on the HR images of the 609 backbone identities only. Training uses a normalised-softmax (cosine) classification head \cite{wang2017normface}:
 \begin{equation}
-    \mathcal{L}_{arc}(z, y) = -\log \frac{\exp\big(s\cos(\theta_{y} + m)\big)}{\exp\big(s\cos(\theta_{y} + m)\big) + \sum_{j \neq y} \exp\big(s\cos\theta_{j}\big)},
-    \label{eq:arcface}
+    \mathcal{L}_{cls}(z, y) = -\log \frac{\exp\big(s\cos\theta_{y}\big)}{\sum_{j} \exp\big(s\cos\theta_{j}\big)},
+    \label{eq:cls}
 \end{equation}
-where $\theta_{j}$ is the angle between the normalised embedding $z$ and the normalised weight vector of class $j$, $s$ is a scale factor and $m$ is the additive angular margin. We use $s = 32$ and $m = 0$, so the head reduces to a normalised-softmax (cosine) classifier. In a preliminary run, a margin of $m = 0.3$ prevented the teacher from converging on this small training set, so the margin was removed for all models.
+where $\theta_{j}$ is the angle between the normalised embedding $z$ and the normalised weight vector of class $j$, and $s = 32$ is a scale factor. This is the ArcFace loss \cite{deng2019arcface} with its additive angular margin set to zero. In a preliminary run, ArcFace with a margin of $m = 0.3$ prevented the teacher from converging on this small training set, so no margin is used for any model; with only 609 training identities, a large margin makes the classification task too hard early in training.
 
 \subsection{HR-to-LR feature distillation}
 The student $f_S$ has the same architecture as the teacher and is initialised with the teacher's backbone weights. Its classification head is also copied from the teacher and continues to be trained. During distillation the teacher is frozen. For each training pair $(x^{H}, x^{L})$, the student receives the LR image and is trained to match the teacher's embedding of the corresponding HR image:
@@ -156,7 +156,7 @@ The student $f_S$ has the same architecture as the teacher and is initialised wi
 \end{equation}
 The total student objective combines identity classification and distillation:
 \begin{equation}
-    \mathcal{L}_{S} = \mathcal{L}_{arc}\big(f_S(x^{L}), y\big) + \beta \, \mathcal{L}_{KD},
+    \mathcal{L}_{S} = \mathcal{L}_{cls}\big(f_S(x^{L}), y\big) + \beta \, \mathcal{L}_{KD},
     \label{eq:student}
 \end{equation}
 where $\beta = 4$. The embeddings in Eq.~(\ref{eq:kd}) are the final 512-dimensional outputs of the embedding layer. Each LR image and its HR counterpart receive identical data augmentation, so the student and the teacher see the same geometric and photometric transformation. The value $\beta = 4$ was set heuristically before the experiments, so that the distillation term has a weight comparable to the classification loss, and it was not tuned on the evaluation identities. We keep $\beta = 4$ as the main setting throughout. Because the value was not chosen by a search, Section~\ref{sec:controls} reports a sweep over $\beta \in \{0, 1, 2, 4, 8\}$ in which $\beta$ is selected on the validation split and the test split is used only for reporting; that selection gives $\beta = 8$. Setting $\beta = 0$ recovers HR-to-LR fine-tuning. This objective follows the cross-resolution feature-matching scheme of Massoli et al.\ \cite{massoli2020crossres} and is not a contribution of this paper.
@@ -175,10 +175,10 @@ Table~\ref{tab:pipelines} summarises the pipelines. All learned pipelines use th
 \textbf{Pipeline} & \textbf{Train res.} & \textbf{Test res.} & \textbf{Init.} & \textbf{Objective (epochs)} \\
 \midrule
 Raw pixels + logistic regression & -- & 16 or 128 & -- & none (no backbone) \\
-HR teacher & 128 & 128 (ceiling); 16 (direct LR test) & random & $\mathcal{L}_{arc}$ (30) \\
-Direct LR (from scratch) & 16 & 16 & random & $\mathcal{L}_{arc}$ (20) \\
-HR$\rightarrow$LR fine-tuning & 16 & 16 & teacher & $\mathcal{L}_{arc}$ (12) \\
-HR$\rightarrow$LR distillation & 16 & 16 & teacher & $\mathcal{L}_{arc} + \beta\mathcal{L}_{KD}$ (12) \\
+HR teacher & 128 & 128 (ceiling); 16 (direct LR test) & random & $\mathcal{L}_{cls}$ (30) \\
+Direct LR (from scratch) & 16 & 16 & random & $\mathcal{L}_{cls}$ (20) \\
+HR$\rightarrow$LR fine-tuning & 16 & 16 & teacher & $\mathcal{L}_{cls}$ (12) \\
+HR$\rightarrow$LR distillation & 16 & 16 & teacher & $\mathcal{L}_{cls} + \beta\mathcal{L}_{KD}$ (12) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -188,11 +188,11 @@ HR$\rightarrow$LR distillation & 16 & 16 & teacher & $\mathcal{L}_{arc} + \beta\
 After backbone training, every backbone is frozen and used as a feature extractor on the 80 evaluation identities, which are disjoint from the 609 backbone identities. The images of each evaluation identity are split into training (70\%), validation (10\%) and test (20\%) sets. Embeddings are L2-normalised and averaged with those of the horizontally flipped image (test-time augmentation). Two classifiers are fitted on the training embeddings of the 80 identities:
 \begin{itemize}
     \item a \emph{nearest-centroid} classifier, which assigns a test image to the identity whose mean embedding (computed on the training and validation images) is most cosine-similar, and has no free parameters; and
-    \item a \emph{linear probe}: multinomial logistic regression whose inverse regularisation strength $C$ is chosen from $\{0.01, 0.1, 1, 10\}$ by accuracy on the validation split, after which the model is refitted on the training and validation images together.
+    \item a \emph{linear probe}: multinomial logistic regression whose inverse regularisation strength $C$ is chosen from $\{0.01, 0.1, 1, 10, 100, 1000\}$ by accuracy on the validation split, after which the model is refitted on the training and validation images together.
 \end{itemize}
-The same grid and selection rule are applied to every pipeline, so no pipeline receives more tuning than another (reviewer N3, minor 10). For the raw-pixel baseline, pixel values are projected onto 128 principal components fitted on the training images and standardised before the linear probe; $128\times128$ images are first reduced to $32\times32$ by area averaging. We report Top-1 accuracy on the test set.
+The same grid and selection rule are applied to every pipeline, so no pipeline receives more tuning than another. For the raw-pixel baseline, pixel values are projected onto 128 principal components fitted on the training images and standardised before the linear probe; $128\times128$ images are first reduced to $32\times32$ by area averaging. We report Top-1 accuracy on the test set.
 
-This protocol is \emph{closed-set identification on identities unseen by the backbone}: the backbones never see the evaluation identities, but the classifiers are fitted on other images of the same 80 people. It therefore measures how well the learned embedding space transfers to new identities. It is not an open-set 1:1 verification protocol, and we make no verification claims.
+This protocol is \emph{closed-set identification on identities unseen by the backbone}: the backbones never see the evaluation identities, but the classifiers are fitted on other images of the same 80 people. It therefore measures how well the learned embedding space transfers to new identities. It is not an open-set protocol. As a complement that needs no classifier, Section~\ref{sec:centroid_vs_probe} also reports 1:1 verification over all pairs of test images (cosine similarity of the embeddings), the separation $d'$ between same-identity and different-identity similarities, and a nearest-centroid classifier on embeddings whitened with the statistics of the training and validation images.
 
 % =========================================================================
 \section{Experimental Setup}
@@ -245,7 +245,7 @@ Fig.~\ref{fig:dataset_samples} shows representative samples. The number of train
 The dataset is split by identity:
 \begin{itemize}
     \item \textbf{Backbone set}: 609 identities, with 123,316 training images and 1,218 validation images (two held-out images per identity) used to monitor backbone training.
-    \item \textbf{Evaluation set}: 80 identities, 10 drawn at random (seed 42) from each country--gender group, none of which appears in the backbone set. Their images are split 70/10/20 into 11,491 training, 1,640 validation and 3,287 test images for the classifiers of Section~\ref{sec:protocol}.
+    \item \textbf{Evaluation set}: 80 identities, 10 drawn at random (seed 42) from each country--gender group, none of which appears in the backbone set. Their images are split 70/10/20 into 11,491 training, 1,640 validation and 3,287 test images for the classifiers of Section~\ref{sec:protocol}. Two photographs appear under two different identities (Section~\ref{sec:neardup}); we remove their four copies, which leaves 11,489 training and 3,285 test images.
 \end{itemize}
 The two sets contain 689 of the 708 identities and 140,952 of the 141,107 images. The remaining 19 identities, with 155 images in total, have fewer than 20 images each and are excluded before the split.
 
@@ -253,18 +253,18 @@ The two sets contain 689 of the 708 identities and 140,952 of the 141,107 images
 The HR teacher is trained for 30 epochs, the direct LR model for 20 epochs, and the fine-tuning and distillation students, which start from the teacher, for 12 epochs. All models are trained with SGD (Nesterov momentum 0.9, weight decay $5\times10^{-4}$, batch size 256) and a cosine learning-rate schedule with linear warm-up. The learning rate is 0.1 for models trained from random initialisation (one warm-up epoch) and 0.01 for the fine-tuning and distillation students (a quarter-epoch warm-up). Gradients are clipped to a norm of 5, and training uses mixed precision. Data augmentation consists of horizontal flipping, random translation of up to 6\% of the image size, random scaling between 0.94 and 1.06, and random brightness and contrast changes of up to 20\%. The experiments ran on two NVIDIA T4 GPUs with PyTorch 2.11. The identity split and the training share a single random seed (42).
 
 \paragraph{Training runs}
-GPU training is not bitwise deterministic, so repeated runs with the same seed give different models. We report three complete training runs of the teacher and of the three adapted pipelines, all on the same identity split and the same 3,287 test images. Run~1 produced the first version of this manuscript; only its accuracies, computed by the training notebook, are available. Runs~2 and~3 were trained with the same code, and their embeddings were saved. Run~3 also contains every control of Section~\ref{sec:controls}, so it is the reference run for Tables~\ref{tab:results}, \ref{tab:controls} and~\ref{tab:per_identity} and for Figs.~\ref{fig:acc_vs_resolution}--\ref{fig:training_curves}; Table~\ref{tab:stats} compares the three runs. All three runs were trained on Kaggle with two NVIDIA T4 GPUs, PyTorch 2.11 and the same configuration; run~3 additionally trains the five control models. All accuracies and tests for runs~2 and~3 are computed from the saved embeddings with experiments/round2\_analysis/analyze.py (scikit-learn 1.9.1); the notebook's own evaluation, run with another scikit-learn version, gives linear-probe values that differ by at most 0.4 points.
+GPU training is not bitwise deterministic, so repeated runs with the same seed give different models. We report three complete training runs of the teacher and of the three adapted pipelines, all on the same identity split and the same test images. All three runs use the same training seed (42), so they share the weight initialisation, the batch order and the augmentation sequence and differ only through non-deterministic GPU kernels. Their spread is therefore a lower bound on the variation between independent seeds. Run~1 produced the first version of this manuscript; only its accuracies, computed by the training notebook, are available. Runs~2 and~3 were trained with the same code, and their embeddings were saved. Run~3 also contains every control of Section~\ref{sec:controls}, so it is the reference run for Tables~\ref{tab:results}, \ref{tab:controls} and~\ref{tab:per_identity} and for Figs.~\ref{fig:pipeline_bar}--\ref{fig:training_curves}; Table~\ref{tab:stats} compares the three runs. All three runs were trained on Kaggle with two NVIDIA T4 GPUs and PyTorch 2.11; run~3 additionally trains the five control models. \authorcheck{Confirm that run~1 used the same configuration (margin $m = 0$, input resizing, learning rates) as runs~2 and~3; if not, remove run~1 from Table~\ref{tab:stats} (reviewer R1b).} All accuracies and tests for runs~2 and~3 are computed from the saved embeddings with experiments/round2\_analysis/analyze\_round4.py (scikit-learn 1.9.1).
 
 % =========================================================================
 \section{Results}
 \label{sec:results}
 
 \subsection{Comparison of pipelines}
-Table~\ref{tab:results} reports Top-1 accuracy on the 3,287 test images of the 80 evaluation identities (chance level: 1.25\%). Figs.~\ref{fig:acc_vs_resolution} and~\ref{fig:pipeline_bar} show the linear-probe results.
+Table~\ref{tab:results} reports Top-1 accuracy on the 3,285 test images of the 80 evaluation identities (chance level: 1.25\%). Fig.~\ref{fig:pipeline_bar} shows the linear-probe results at $16\times16$.
 
 \begin{table}[!htbp]
 \centering
-\caption{Top-1 identification accuracy (\%) on the 80 evaluation identities (3,287 test images), training run~3. The HR teacher at $128\times128$ is an upper reference. $^{\dagger}$Without the 124 test images that have a near-duplicate in the classifier training set (Section~\ref{sec:neardup}); 3,163 test images remain. $^{\ddagger}$From the notebook's own evaluation; the $128\times128$ pixels were not exported, so this value could not be recomputed.}
+\caption{Top-1 identification accuracy (\%) on the 80 evaluation identities (3,285 test images), training run~3. The HR teacher at $128\times128$ is an upper reference. $^{\dagger}$Without the 122 test images that have a near-duplicate in the classifier training set (Section~\ref{sec:neardup}); 3,163 test images remain. $^{\ddagger}$From the notebook's own evaluation on all 3,287 test images; the $128\times128$ pixels were not exported, so this value could not be recomputed.}
 \label{tab:results}
 \small
 \begin{tabular}{@{}lccccc@{}}
@@ -273,21 +273,14 @@ Table~\ref{tab:results} reports Top-1 accuracy on the 3,287 test images of the 8
 \midrule
 Raw pixels + logistic regression & $16 \times 16$ & -- & 31.8 & -- & 31.0 \\
 Raw pixels + logistic regression & $128 \times 128$ & -- & 31.9$^{\ddagger}$ & -- & -- \\
-HR teacher (ceiling) & $128 \times 128$ & 76.1 & 82.1 & 76.0 & 81.7 \\
-HR teacher, direct LR test & $16 \times 16$ & 26.0 & 44.8 & 25.6 & 44.0 \\
-Direct LR (from scratch) & $16 \times 16$ & \textbf{60.9} & 67.1 & \textbf{60.6} & 66.4 \\
-HR$\rightarrow$LR fine-tuning & $16 \times 16$ & 59.2 & 64.6 & 58.8 & 63.7 \\
+HR teacher (ceiling) & $128 \times 128$ & 76.1 & 82.1 & 76.0 & 81.6 \\
+HR teacher, direct LR test & $16 \times 16$ & 26.0 & 44.6 & 25.6 & 43.7 \\
+Direct LR (from scratch) & $16 \times 16$ & \textbf{60.9} & 67.3 & \textbf{60.6} & 66.5 \\
+HR$\rightarrow$LR fine-tuning & $16 \times 16$ & 59.2 & 64.5 & 58.8 & 63.6 \\
 HR$\rightarrow$LR distillation ($\beta = 4$) & $16 \times 16$ & 58.7 & \textbf{67.8} & 58.5 & \textbf{67.1} \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\begin{figure}[!htbp]
-    \centering
-    \includegraphics[width=0.85\linewidth]{fig_acc_vs_resolution.pdf}
-    \caption{Linear-probe Top-1 accuracy at the two measured test resolutions. Markers are not connected because no intermediate resolutions were evaluated. The HR teacher loses 37.3 percentage points when tested directly on $16 \times 16$ inputs (training run~3). The dotted line marks the chance level (1.25\%).}
-    \label{fig:acc_vs_resolution}
-\end{figure}
 
 \begin{figure}[!htbp]
     \centering
@@ -298,70 +291,70 @@ HR$\rightarrow$LR distillation ($\beta = 4$) & $16 \times 16$ & 58.7 & \textbf{6
 
 The raw-pixel baseline gives almost the same accuracy at both resolutions (31.8\% and 31.9\%). This is expected from its construction: both resolutions are reduced to 128 principal components, and the $128\times128$ images are first averaged down to $32\times32$, so both feature sets retain mainly the same low-frequency appearance information. Run~3 leads to three observations; Section~\ref{sec:stats} checks them against the other two runs.
 \begin{enumerate}
-    \item \textbf{The resolution gap is large.} Testing the HR teacher directly on $16 \times 16$ inputs lowers linear-probe accuracy from 82.1\% to 44.8\%, a drop of 37.3 percentage points (Fig.~\ref{fig:acc_vs_resolution}). Nearest-centroid accuracy falls even further, from 76.1\% to 26.0\%.
-    \item \textbf{Fine-tuning does not outperform training from scratch.} HR$\rightarrow$LR fine-tuning reaches 64.6\%, below the model trained from scratch (67.1\%; exact McNemar test, 315 against 399 discordant images, $p = 0.002$), even though it starts from the teacher. Starting from the HR teacher therefore brings no benefit on its own when the student is trained only on LR images.
-    \item \textbf{Distillation improves on fine-tuning but not clearly on training from scratch.} Distillation reaches 67.8\%, 3.2 percentage points above fine-tuning ($p = 8.1\times10^{-7}$) but only 0.6 above training from scratch ($p = 0.47$; Fig.~\ref{fig:pipeline_bar}). With the nearest-centroid classifier, distillation is the lowest of the three adapted pipelines (58.7\% against 60.9\% and 59.2\%). Section~\ref{sec:centroid_vs_probe} discusses this difference.
+    \item \textbf{The resolution gap is large.} Testing the HR teacher directly on $16 \times 16$ inputs lowers linear-probe accuracy from 82.1\% to 44.6\%, a drop of 37.5 percentage points (Table~\ref{tab:results}). Nearest-centroid accuracy falls even further, from 76.1\% to 26.0\%.
+    \item \textbf{Fine-tuning does not outperform training from scratch.} HR$\rightarrow$LR fine-tuning reaches 64.5\%, below the model trained from scratch (67.3\%; exact McNemar test, 312 against 402 discordant images, Holm-adjusted $p = 0.007$), even though it starts from the teacher. Starting from the HR teacher therefore brings no benefit on its own when the student is trained only on LR images.
+    \item \textbf{Distillation improves on fine-tuning but not clearly on training from scratch.} Distillation reaches 67.8\%, 3.3 percentage points above fine-tuning (Holm-adjusted $p = 5.9\times10^{-6}$) but only 0.5 above training from scratch ($p = 0.55$, unadjusted; Fig.~\ref{fig:pipeline_bar}). With the nearest-centroid classifier, distillation is the lowest of the three adapted pipelines (58.7\% against 60.9\% and 59.2\%). Section~\ref{sec:centroid_vs_probe} discusses this difference.
 \end{enumerate}
 
 \subsection{Variation across training runs and significance}
 \label{sec:stats}
-Table~\ref{tab:stats} compares the three training runs. For runs~2 and~3 it also gives the exact two-sided McNemar test on the paired test predictions of distillation against each baseline. The McNemar test treats the test images as the only source of randomness: it shows whether a difference within one run could be due to the particular test images, not whether it holds for another training run. The variation between runs answers the second question.
+Table~\ref{tab:stats} compares the three training runs. For runs~2 and~3 it also gives the exact two-sided McNemar test on the paired test predictions of distillation against each baseline. The McNemar test treats the test images as the only source of randomness: it shows whether a difference within one run could be due to the particular test images, not whether it holds for another training run. We report about fifteen such tests in this paper; Table~\ref{tab:stats} and Table~\ref{tab:controls} give $p$-values adjusted for all of them with the Holm method \cite{holm1979simple}, and we treat results with an adjusted $p$ above 0.05 as not established.
 
-The gain of distillation over fine-tuning is consistent: 3.9, 2.8 and 3.2 points in runs~1 to~3, and significant in both runs with saved predictions ($p = 9.6\times10^{-6}$ and $8.1\times10^{-7}$). The gain over training from scratch is not: 2.5, 2.9 and 0.6 points, significant in run~2 ($p = 3.4\times10^{-4}$) but not in run~3 ($p = 0.47$). The difference comes mainly from the scratch model, whose linear-probe accuracy ranges from 64.4\% to 67.1\% across runs, whereas distillation ranges only from 67.3\% to 67.8\%. With three runs we therefore conclude that distillation is better than HR$\rightarrow$LR fine-tuning, and that it is at least as accurate as, and possibly less variable than, training from scratch. Further training runs are needed to decide the latter comparison.
+The gain of distillation over fine-tuning is consistent: 3.9, 3.1 and 3.3 points in runs~1 to~3, significant after adjustment in both runs with saved predictions. The gain over training from scratch is not: 2.5, 3.3 and 0.5 points, significant in run~2 but not in run~3. The difference comes mainly from the scratch model, whose accuracy ranges from 64.3\% to 67.3\% across runs. Because the three runs share one seed, their spread understates the variation between independent seeds, so we draw only one firm conclusion from them: distillation is better than HR$\rightarrow$LR fine-tuning. Whether it is better than training from scratch remains open. \authorcheck{Add the independent seeds 43 and 44 (reviewer R1a).}
 
 \begin{table}[!htbp]
 \centering
-\caption{Linear-probe Top-1 accuracy (\%) in three training runs, their mean $\pm$ standard deviation, and exact McNemar tests of HR$\rightarrow$LR distillation ($\beta = 4$) against each baseline within runs~2 and~3. $b$: test images that distillation classifies correctly and the baseline does not; $c$: the reverse. Run~1 values come from the training notebook (one decimal); its predictions were not saved, so no test is possible. Nearest-centroid accuracy (direct / fine-tuning / distillation): run~1 57.5 / 56.5 / 57.7, run~2 56.5 / 56.7 / 56.6, run~3 60.9 / 59.2 / 58.7.}
+\caption{Linear-probe Top-1 accuracy (\%) in three training runs with the same seed (42), their mean $\pm$ standard deviation over the three runs, and exact McNemar tests of HR$\rightarrow$LR distillation ($\beta = 4$) against each baseline within runs~2 and~3. $b$: test images that distillation classifies correctly and the baseline does not; $c$: the reverse; $p_{\mathrm{H}}$: Holm-adjusted $p$-value. Run~1 values come from the training notebook on all 3,287 test images (one decimal); its predictions were not saved, so no test is possible. Runs~2 and~3: 3,285 test images. Nearest-centroid accuracy (direct / fine-tuning / distillation): run~1 57.5 / 56.5 / 57.7, run~2 56.5 / 56.8 / 56.6, run~3 60.9 / 59.2 / 58.7.}
 \label{tab:stats}
 \small
 \setlength{\tabcolsep}{3pt}
 \footnotesize
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
- & \multicolumn{4}{c}{\textbf{Linear probe (\%)}} & \multicolumn{2}{c}{\textbf{McNemar vs.\ distillation: $b$/$c$, $p$}} \\
+ & \multicolumn{4}{c}{\textbf{Linear probe (\%)}} & \multicolumn{2}{c}{\textbf{McNemar vs.\ distillation: $b$/$c$, $p_{\mathrm{H}}$}} \\
 \cmidrule(lr){2-5}\cmidrule(l){6-7}
 \textbf{Pipeline} & \textbf{Run 1} & \textbf{Run 2} & \textbf{Run 3} & \textbf{Mean $\pm$ SD} & \textbf{Run 2} & \textbf{Run 3} \\
 \midrule
-Direct LR (scratch) & 64.8 & 64.4 & 67.1 & 65.4 $\pm$ 1.5 & 392/297, $3.4{\times}10^{-4}$ & 363/343, 0.47 \\
-Fine-tuning & 63.4 & 64.5 & 64.6 & 64.2 $\pm$ 0.7 & 264/171, $9.6{\times}10^{-6}$ & 272/168, $8.1{\times}10^{-7}$ \\
-Distillation ($\beta = 4$) & 67.3 & 67.3 & 67.8 & 67.5 $\pm$ 0.3 & -- & -- \\
+Direct LR (scratch) & 64.8 & 64.3 & 67.3 & 65.5 $\pm$ 1.6 & 399/290, $3.4{\times}10^{-4}$ & 361/344, 1.00 \\
+Fine-tuning & 63.4 & 64.5 & 64.5 & 64.1 $\pm$ 0.6 & 269/166, $1.2{\times}10^{-5}$ & 275/168, $5.9{\times}10^{-6}$ \\
+Distillation ($\beta = 4$) & 67.3 & 67.6 & 67.8 & 67.6 $\pm$ 0.3 & -- & -- \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Controls: initialisation, compute and distillation weight}
 \label{sec:controls}
-Fine-tuning and distillation share initialisation and training budget, so their difference isolates the distillation term. Two further controls separate the effect of the teacher's \emph{initialisation} from that of the distillation \emph{target}: a randomly initialised student trained with Eq.~(\ref{eq:student}) for 20 epochs, and a compute-matched direct LR model trained for 42 epochs, the teacher's 30 plus the student's 12. A sweep over $\beta \in \{0, 1, 2, 4, 8\}$ shows how sensitive the gain is to the weight of the distillation term. All five settings use the same initialisation, learning rate and number of epochs, so $\beta = 0$ is exactly the fine-tuning pipeline and $\beta = 4$ is the distillation model of Table~\ref{tab:results}. Since $\beta = 4$ was set heuristically (Section~\ref{sec:method}), we select $\beta$ by linear-probe accuracy on the validation split of the evaluation identities; for this selection the probe is fitted on the training split only. Test accuracy is reported but not used for the choice. Each variant is compared on the same test images with an exact McNemar test. All controls belong to run~3. Table~\ref{tab:controls} reports the results, which lead to three findings.
+Fine-tuning and distillation share initialisation and training budget, so their difference isolates the distillation term. Two further controls separate the effect of the teacher's \emph{initialisation} from that of the distillation \emph{target}: a randomly initialised student trained with Eq.~(\ref{eq:student}) for 20 epochs, and a compute-matched direct LR model trained for 42 epochs, the teacher's 30 plus the student's 12. A sweep over $\beta \in \{0, 1, 2, 4, 8\}$ shows how sensitive the gain is to the weight of the distillation term. All five settings use the same initialisation, learning rate and number of epochs, so $\beta = 0$ is exactly the fine-tuning pipeline and $\beta = 4$ is the distillation model of Table~\ref{tab:results}. Since $\beta = 4$ was set heuristically (Section~\ref{sec:method}), we select $\beta$ by linear-probe accuracy on the validation split of the evaluation identities; for this selection the probe is fitted on the training split only. Test accuracy is reported but not used for the choice. Each variant is compared on the same test images with an exact McNemar test. All controls belong to run~3 and are single runs. Table~\ref{tab:controls} reports the results, which suggest three findings.
 \begin{enumerate}
-    \item \textbf{The gain comes from the distillation target, not from the teacher initialisation.} A randomly initialised student trained with distillation for 20 epochs reaches 69.6\%, the highest accuracy at $16\times16$. It is above the scratch model trained for the same 20 epochs without distillation (67.1\%; $p = 0.001$) and above the teacher-initialised distillation student (67.8\%; $p = 0.010$).
-    \item \textbf{More training does not explain the gain.} The compute-matched direct LR model, trained for 42 epochs, reaches only 63.9\%, below the 20-epoch model ($p = 3.7\times10^{-5}$) and below distillation ($p = 3.5\times10^{-6}$). Its training loss falls to nearly zero (Fig.~\ref{fig:training_curves}(a)), so longer training mainly overfits the 609 backbone identities.
-    \item \textbf{Accuracy rises with the distillation weight.} On the validation split, accuracy increases from 62.5\% at $\beta = 0$ to 66.8\% at $\beta = 8$, so the validation split selects $\beta = 8$, not the heuristic $\beta = 4$. On the test split, $\beta = 8$ reaches 68.7\%, 4.1 points above fine-tuning ($p = 6.0\times10^{-10}$). Its difference from $\beta = 4$ (1.0 point, $p = 0.08$) and from training from scratch (1.6 points, $p = 0.06$) is not significant. Because accuracy is still rising at $\beta = 8$, larger weights may help further; we did not test them.
+    \item \textbf{Distillation helps even without the teacher initialisation.} A randomly initialised student trained with distillation for 20 epochs reaches 69.7\%, the highest accuracy at $16\times16$ in this run. It is above the scratch model trained for the same 20 epochs without distillation (67.3\%; Holm-adjusted $p = 0.009$) and above the teacher-initialised distillation student (67.8\%; adjusted $p = 0.045$). The second comparison is confounded: the random-init student is trained for 20 epochs at learning rate 0.1, the teacher-initialised students for 12 epochs at 0.01, and Fig.~\ref{fig:training_curves}(b) shows the latter still improving at epoch 12. It does not yet show that the teacher initialisation is unhelpful. \authorcheck{Add teacher-initialised fine-tuning and distillation trained with the scratch schedule (20 epochs, learning rate 0.1), reviewer R2.2.}
+    \item \textbf{More training does not explain the gain.} The compute-matched direct LR model, trained for 42 epochs, reaches only 63.9\%, below the 20-epoch model (adjusted $p = 2.0\times10^{-4}$) and below distillation (adjusted $p = 3.6\times10^{-5}$). Its training loss falls to nearly zero (Fig.~\ref{fig:training_curves}(a)), so longer training mainly overfits the 609 backbone identities.
+    \item \textbf{Accuracy tends to increase with the distillation weight.} On the validation split, accuracy is 62.8\% at $\beta = 0$, 64.1\% at $\beta = 1$, 66.0\% at $\beta = 2$, 65.6\% at $\beta = 4$ and 67.0\% at $\beta = 8$, so the validation split selects $\beta = 8$. The differences among $\beta = 2$, 4 and 8 amount to about 6 to 22 of the 1,640 validation images, so this choice is not well resolved. On the test split, every $\beta \geq 2$ is significantly above fine-tuning after adjustment, whereas $\beta = 8$ does not differ significantly from $\beta = 4$ or from training from scratch.
 \end{enumerate}
 
 \begin{table}[!htbp]
 \centering
-\caption{Controls (training run~3): linear-probe Top-1 accuracy (\%) on the validation and test splits of the evaluation identities. For the validation column the probe is fitted on the training split only; $\beta$ is selected on this column. $p$: exact McNemar test on the test split against the reference shown.}
+\caption{Controls (training run~3, single runs): linear-probe Top-1 accuracy (\%) on the validation and test splits of the evaluation identities. For the validation column the probe is fitted on the training split only; $\beta$ is selected on this column. $p_{\mathrm{H}}$: Holm-adjusted exact McNemar test on the test split against the reference shown.}
 \label{tab:controls}
 \small
 \begin{tabular}{@{}lccccl@{}}
 \toprule
-\textbf{Variant} & \textbf{Init.} & \textbf{Epochs} & \textbf{Val.} & \textbf{Test} & \textbf{$p$ (reference)} \\
+\textbf{Variant} & \textbf{Init.} & \textbf{Epochs} & \textbf{Val.} & \textbf{Test} & \textbf{$p_{\mathrm{H}}$ (reference)} \\
 \midrule
-Direct LR (from scratch) & random & 20 & 64.6 & 67.1 & -- \\
-Direct LR, compute-matched & random & 42 & 62.3 & 63.9 & $3.7\times10^{-5}$ (direct, 20 ep.) \\
-Distillation from random initialisation & random & 20 & \textbf{69.1} & \textbf{69.6} & 0.001 (direct, 20 ep.) \\
+Direct LR (from scratch) & random & 20 & 64.7 & 67.3 & -- \\
+Direct LR, compute-matched & random & 42 & 62.4 & 63.9 & $2.0\times10^{-4}$ (direct, 20 ep.) \\
+Distillation from random initialisation & random & 20 & \textbf{69.1} & \textbf{69.7} & 0.009 (direct, 20 ep.) \\
 \midrule
-Distillation, $\beta = 0$ (= fine-tuning) & teacher & 12 & 62.5 & 64.6 & -- \\
-Distillation, $\beta = 1$ & teacher & 12 & 64.1 & 65.5 & 0.18 ($\beta = 0$) \\
-Distillation, $\beta = 2$ & teacher & 12 & 66.0 & 66.5 & 0.003 ($\beta = 0$) \\
-Distillation, $\beta = 4$ (main setting) & teacher & 12 & 65.9 & 67.8 & $8.1\times10^{-7}$ ($\beta = 0$) \\
-Distillation, $\beta = 8$ (selected) & teacher & 12 & \textbf{66.8} & \textbf{68.7} & $6.0\times10^{-10}$ ($\beta = 0$) \\
+Distillation, $\beta = 0$ (= fine-tuning) & teacher & 12 & 62.8 & 64.5 & -- \\
+Distillation, $\beta = 1$ & teacher & 12 & 64.1 & 65.5 & 0.62 ($\beta = 0$) \\
+Distillation, $\beta = 2$ & teacher & 12 & 66.0 & 67.3 & $2.0\times10^{-4}$ ($\beta = 0$) \\
+Distillation, $\beta = 4$ (main setting) & teacher & 12 & 65.6 & 67.8 & $5.9\times10^{-6}$ ($\beta = 0$) \\
+Distillation, $\beta = 8$ (selected) & teacher & 12 & \textbf{67.0} & \textbf{68.1} & $2.0\times10^{-6}$ ($\beta = 0$) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Per-identity accuracy}
-Mean accuracy can hide large differences between individuals. Fig.~\ref{fig:per_identity} shows the accuracy obtained for each of the 80 evaluation identities, and Table~\ref{tab:per_identity} gives the exact median, quartiles and range. Distillation and training from scratch have almost the same distribution (medians 67.9\% and 67.1\%, first quartiles 57.7\% and 58.0\%), and both lie above fine-tuning (median 63.1\%). The gain of distillation over fine-tuning is therefore spread across identities rather than confined to a few. All pipelines nevertheless show a wide spread across identities, so recognition difficulty at $16 \times 16$ remains strongly identity-dependent.
+Mean accuracy can hide large differences between individuals. Fig.~\ref{fig:per_identity} shows the accuracy obtained for each of the 80 evaluation identities, and Table~\ref{tab:per_identity} gives the exact median, quartiles and range. Distillation and training from scratch have almost the same distribution (medians 67.9\% and 67.1\%, first quartiles 57.5\% and 57.8\%), and both lie above fine-tuning (median 63.1\%). The gain of distillation over fine-tuning is therefore spread across identities rather than confined to a few. All pipelines nevertheless show a wide spread across identities, so recognition difficulty at $16 \times 16$ remains strongly identity-dependent.
 
 \begin{figure}[!htbp]
     \centering
@@ -380,12 +373,12 @@ Mean accuracy can hide large differences between individuals. Fig.~\ref{fig:per_
 \textbf{Pipeline} & \textbf{Median} & \textbf{Q1} & \textbf{Q3} & \textbf{Min} & \textbf{Max} \\
 \midrule
 Raw pixels + logistic regression & 27.5 & 19.5 & 41.6 & 2.5 & 67.6 \\
-HR teacher, direct LR test & 43.5 & 30.8 & 55.6 & 12.0 & 86.8 \\
-Direct LR (from scratch) & 67.1 & 58.0 & 76.2 & 26.8 & 100.0 \\
+HR teacher, direct LR test & 43.5 & 31.0 & 55.0 & 12.0 & 86.8 \\
+Direct LR (from scratch) & 67.1 & 57.8 & 75.6 & 26.8 & 100.0 \\
 HR$\rightarrow$LR fine-tuning & 63.1 & 53.8 & 73.8 & 35.0 & 95.8 \\
-HR$\rightarrow$LR distillation ($\beta = 4$) & 67.9 & 57.7 & 76.6 & 26.8 & 97.9 \\
-Distillation from random initialisation & 70.4 & 61.6 & 78.3 & 35.9 & 97.9 \\
-HR teacher ($128 \times 128$) & 83.9 & 75.4 & 90.2 & 52.5 & 97.9 \\
+HR$\rightarrow$LR distillation ($\beta = 4$) & 67.9 & 57.5 & 78.5 & 26.8 & 97.9 \\
+Distillation from random initialisation & 69.9 & 61.5 & 78.3 & 36.8 & 97.9 \\
+HR teacher ($128 \times 128$) & 82.9 & 75.0 & 90.2 & 52.5 & 97.9 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -402,11 +395,11 @@ Fig.~\ref{fig:demographic} breaks down mean accuracy by country and gender. Dist
 
 \subsection{Near-duplicate images}
 \label{sec:neardup}
-Near-identical images shared between the images used to fit the classifiers and the test images could inflate accuracy. For each $16\times16$ test image we find its nearest neighbour among the training and validation images of the evaluation identities, using the cosine similarity of mean-centred pixel vectors. Since duplicates were not removed during curation, such pairs are expected. For 3.8\% of the test images this similarity exceeds 0.99, and for 7.2\% it exceeds 0.95. At the 0.99 threshold, 3.7\% of the test images have a nearest neighbour of the \emph{same} identity. A 1-nearest-neighbour classifier on these pixel vectors reaches only 32.0\%, close to the raw-pixel logistic regression (31.8\%).
+Near-identical images shared between the images used to fit the classifiers and the test images could inflate accuracy. For each $16\times16$ test image we find its nearest neighbour among the training and validation images of the evaluation identities, using the cosine similarity of mean-centred pixel vectors. Since duplicates were not removed during curation, such pairs are expected. On all 3,287 test images, for 3.8\% of them this similarity exceeds 0.99, and for 7.2\% it exceeds 0.95. At the 0.99 threshold, 3.7\% of the test images have a nearest neighbour of the \emph{same} identity. A 1-nearest-neighbour classifier on these pixel vectors reaches only 32.0\%, close to the raw-pixel logistic regression (31.8\%).
 
-These numbers rule out near-duplicates as the source of the large gap between learned embeddings and raw pixels. The comparisons that matter for this paper, however, are the much smaller gaps between the adapted pipelines (0.6 to 3.2 points in run~3). A 3.8\% subset could affect differences of this size if the pipelines handle it differently. Table~\ref{tab:results} therefore also reports accuracy with these 124 test images removed. All linear-probe accuracies fall by 0.4 to 0.9 points, and the ranking does not change: distillation reaches 67.1\%, the direct LR model 66.4\% and fine-tuning 63.7\%.
+These numbers rule out near-duplicates as the source of the large gap between learned embeddings and raw pixels. The comparisons that matter for this paper, however, are the much smaller gaps between the adapted pipelines (0.5 to 3.3 points in run~3). A 3.8\% subset could affect differences of this size if the pipelines handle it differently. Table~\ref{tab:results} therefore also reports accuracy with these test images removed (122 after the two duplicated photographs are dropped). All linear-probe accuracies fall by 0.5 to 0.9 points, and the ranking does not change: distillation reaches 67.1\%, the direct LR model 66.5\% and fine-tuning 63.6\%.
 
-Two test images have as nearest neighbour an image of a \emph{different} identity at a cosine similarity above 0.99. Both pairs involve the same two identities, and in both the two $16\times16$ images are identical pixel for pixel, so the same photograph is filed under two people, either because it shows both of them or because of a labelling error. These two images are 0.06\% of the test set, too few to change any comparison in this paper, and we kept them unchanged.
+Two test images have as nearest neighbour an image of a \emph{different} identity at a cosine similarity above 0.99. Both pairs involve the same two identities, and in both the two $16\times16$ images are identical pixel for pixel, so the same photograph is filed under two people, either because it shows both of them or because of a labelling error. We removed both photographs, in all four copies, from the evaluation set; all results in this paper are computed without them. \authorcheck{Check that no evaluation identity also appears among the backbone identities (image-level and identity-level similarity between the two sets; reviewer R3).}
 
 \subsection{Training dynamics}
 Fig.~\ref{fig:training_curves} shows the training loss and the Top-1 accuracy on the 1,218 validation images of the backbone identities. At epoch 12, the distillation student reaches a validation accuracy of about 64\%, compared with about 61\% for fine-tuning and about 51\% for the direct LR model, which reaches about 60\% after 20 epochs. The comparison with the direct LR model is not compute-matched, because the students start from a teacher that was itself trained for 30 epochs (Table~\ref{tab:controls} gives a compute-matched control). The control runs are drawn in grey. The loss values are not comparable across pipelines because their objectives differ.
@@ -422,25 +415,47 @@ Fig.~\ref{fig:training_curves} shows the training loss and the Top-1 accuracy on
 \section{Discussion}
 \label{sec:discussion}
 
-\subsection{Why the gain appears only with a linear probe}
+\subsection{Why the plain nearest-centroid classifier shows no gain}
 \label{sec:centroid_vs_probe}
-With the nearest-centroid classifier, distillation never improves on the other adapted pipelines: the three are within 1.2 points in runs~1 and~2, and in run~3 distillation is the lowest (Table~\ref{tab:stats}). With the linear probe, distillation is consistently above fine-tuning. The nearest-centroid classifier measures the geometry of the embedding space: whether images of the same person cluster around a common direction. The linear probe can, in addition, reweight embedding dimensions for the 80 evaluation identities. A plausible reading is therefore that distillation does not make LR embeddings of the same person cluster more tightly. Instead, it adds identity information that is linearly separable but not aligned with the centroid directions, for example because the student inherits dimensions that the teacher uses to separate identities at high resolution. This reading has a practical consequence: the benefit of distillation depends on a classifier being trained on enrolment images, which is common in closed-set identification but not in open-set verification.
+With the nearest-centroid classifier on the raw embeddings, distillation never improves on the other adapted pipelines (Table~\ref{tab:stats}), whereas the linear probe shows a consistent gain over fine-tuning. Table~\ref{tab:embedding} tests three explanations directly on the embeddings of runs~2 and~3. First, distillation does make the embedding space more discriminative: the separation $d'$ between same-identity and different-identity cosine similarities on the test images is higher for distillation (1.42 and 1.43) than for training from scratch (1.28 and 1.31) or fine-tuning (1.26 in both runs), and so is the area under the 1:1 verification ROC curve. Second, the plain centroid classifier hides this because the embedding space is anisotropic: after whitening the embeddings with statistics of the enrolment images, centroid accuracy rises by 3.4 to 8.3 points for the three adapted pipelines, and distillation becomes the best of the three adapted pipelines in both runs (64.9\% and 65.2\%). Third, the gain carries over to verification, which needs no classifier trained on enrolment images: distillation raises the verification AUC by 0.02 to 0.03 over both baselines in both runs, although the true accept rates at a false accept rate of $10^{-3}$ stay below 10\% for every $16\times16$ pipeline. The earlier reading, that distillation adds only linearly separable information without tightening identity clusters, is therefore not supported. Its benefit is real but modest, and an unwhitened cosine centroid is too crude a measure to show it.
+
+\begin{table}[!htbp]
+\centering
+\caption{Embedding analysis on the 3,285 test images of runs~2 and~3: separation $d'$ between same-identity and different-identity cosine similarities, nearest-centroid accuracy on whitened embeddings (\%), and 1:1 verification over all test pairs (ROC AUC; true accept rate, \%, at a false accept rate of $10^{-3}$).}
+\label{tab:embedding}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{$d'$}} & \multicolumn{2}{c}{\textbf{Whitened centroid}} & \multicolumn{2}{c}{\textbf{AUC}} & \multicolumn{2}{c}{\textbf{TAR@FAR=$10^{-3}$}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+\textbf{Pipeline} & Run 2 & Run 3 & Run 2 & Run 3 & Run 2 & Run 3 & Run 2 & Run 3 \\
+\midrule
+HR teacher ($128\times128$) & 1.57 & 1.61 & 78.1 & 80.1 & 0.873 & 0.880 & 12.9 & 15.9 \\
+HR teacher, direct LR test & 0.52 & 0.61 & 46.2 & 46.2 & 0.643 & 0.667 & 2.1 & 2.1 \\
+Direct LR (from scratch) & 1.28 & 1.31 & 62.0 & 64.4 & 0.824 & 0.831 & 7.3 & 8.4 \\
+HR$\rightarrow$LR fine-tuning & 1.26 & 1.26 & 63.6 & 63.6 & 0.819 & 0.821 & 7.4 & 8.3 \\
+HR$\rightarrow$LR distillation ($\beta = 4$) & \textbf{1.42} & 1.43 & \textbf{64.9} & 65.2 & \textbf{0.845} & 0.851 & \textbf{7.9} & 9.2 \\
+Distillation, random init. & -- & \textbf{1.49} & -- & \textbf{65.4} & -- & \textbf{0.861} & -- & \textbf{9.5} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Initialisation versus distillation target}
-Two results point the same way. Fine-tuning, which inherits the teacher's weights but not its targets, is never better than training from scratch and is significantly worse in run~3. A student that receives the teacher's targets but not its weights is the best model we trained. What helps at $16\times16$ is therefore the teacher's embedding of the HR image used as a training target, not the teacher's weights as a starting point. Starting from the teacher may even hinder the student, perhaps because the HR features it starts from are hard to adapt with LR images alone; we did not test this explanation. The comparison of the two distillation students rests on a single run and should be repeated.
+In run~3, fine-tuning, which inherits the teacher's weights but not its targets, is significantly worse than training from scratch; in run~2 the two are equal. The student that receives the teacher's targets but not its weights is the best model of run~3. Together these results suggest that the teacher's embedding of the HR image is more useful as a training target than the teacher's weights are as a starting point. We state this as a hypothesis, not a finding: the random-init student also has a longer schedule and a higher learning rate than the teacher-initialised students, the comparison rests on a single run, and its adjusted $p$-value (0.045) is close to the threshold. A schedule-matched control and independent seeds are needed to settle it.
 
 \subsection{Teacher capacity}
 In Fig.~\ref{fig:training_curves}(b), the HR teacher reaches about 79\% Top-1 accuracy on the validation images of its own 609 training identities after 30 epochs, while its training loss falls to nearly zero (Fig.~\ref{fig:training_curves}(a)). This gap indicates overfitting, which is expected when a backbone with about 24\,M parameters is trained from scratch on about 123{,}000 images of 609 identities. A teacher pretrained on a large public dataset, for example an ArcFace ResNet-50 trained on MS1MV2 or WebFace, would be both stronger and closer to common practice. The conclusions of this study may change with such a teacher, because a stronger teacher provides a more informative distillation target. We did not run this experiment; it remains a limitation of the study (Section~\ref{sec:limitations}).
 
 \subsection{Limitations}
 \label{sec:limitations}
-The study has the following limitations. (i) All experiments use one curated dataset with synthetic downsampling. We have not evaluated on public LR benchmarks such as TinyFace \cite{cheng2018tinyface}, SCface \cite{grgic2011scface} or QMUL-SurvFace \cite{cheng2018survface}, nor on real-world degradations. (ii) We compare pipelines that we trained ourselves and have not re-implemented published cross-resolution methods \cite{ge2019selective, massoli2020crossres, shin2022attention} under our protocol. (iii) The teacher is trained from scratch on a small dataset; we did not repeat the experiments with a publicly available pretrained teacher. (iv) We report closed-set identification only, with no 1:1 verification. (v) Each demographic group contains only 10 evaluation identities. (vi) Results are reported only at $16\times16$; we have not run the pipelines at $8 \times 8$ or $32 \times 32$. (vii) We report three training runs of the main pipelines and a single run of the controls, and the scratch baseline varies by about 3 points between runs, so small differences between pipelines cannot be resolved. (viii) We have not compared against a restoration-then-recognition baseline, in which a blind face restoration model such as CodeFormer \cite{zhou2022codeformer} restores the $16\times16$ image before the HR teacher recognises it; the code for this baseline is included in our notebook. (ix) Faces were detected with a Haar-cascade detector and aligned only by in-plane rotation, which is cruder than the five-point alignment used for most face-recognition benchmarks, and duplicates were not removed during curation (Section~\ref{sec:neardup}).
+The study has the following limitations. (i) All experiments use one curated dataset with synthetic downsampling. We have not evaluated on public LR benchmarks such as TinyFace \cite{cheng2018tinyface}, SCface \cite{grgic2011scface} or QMUL-SurvFace \cite{cheng2018survface}, nor on real-world degradations. (ii) We compare pipelines that we trained ourselves and have not re-implemented published cross-resolution methods \cite{ge2019selective, massoli2020crossres, shin2022attention} under our protocol. (iii) The teacher is trained from scratch on a small dataset; we did not repeat the experiments with a publicly available pretrained teacher. (iv) We report closed-set identification only, with no 1:1 verification. (v) Each demographic group contains only 10 evaluation identities. (vi) Results are reported only at $16\times16$; we have not run the pipelines at $8 \times 8$ or $32 \times 32$. (vii) We report three training runs of the main pipelines, all with the same seed, and a single run of the controls; the scratch baseline varies by about 3 points even between these runs, so small differences between pipelines cannot be resolved. (viii) We have not compared against a restoration-then-recognition baseline, in which a blind face restoration model such as CodeFormer \cite{zhou2022codeformer} restores the $16\times16$ image before the HR teacher recognises it; the code for this baseline is included in our notebook. (ix) Faces were detected with a Haar-cascade detector and aligned only by in-plane rotation, which is cruder than the five-point alignment used for most face-recognition benchmarks, and duplicates were not removed during curation (Section~\ref{sec:neardup}).
 
 % =========================================================================
 \section{Conclusion}
 \label{sec:conclusion}
 
-We compared ways of recognising $16 \times 16$ faces under an identity-disjoint protocol on a 708-identity dataset of East and Southeast Asian faces. Applying an HR model directly to such inputs lowered linear-probe accuracy from 82.1\% to 44.8\%. Across three training runs, adding a feature-distillation term to HR-to-LR fine-tuning raised linear-probe accuracy by 2.8 to 3.9 points, a consistent and significant gain. The advantage of distillation over an LR model trained from scratch was not consistent (0.6 to 2.9 points), because the scratch model varied by about 3 points between runs. In the controls, a randomly initialised student trained with distillation gave the best accuracy (69.6\%), a compute-matched scratch model did not catch up, and accuracy rose with the distillation weight up to the largest value tested. The teacher's HR embedding is therefore useful as a training target, while the teacher's weights are not useful as a starting point. With a nearest-centroid classifier, distillation brought no gain, which suggests that it adds linearly separable identity information rather than tighter identity clusters. Near-duplicate images do not explain these results. More seeds, a pretrained teacher, public LR benchmarks and real degradations are needed to establish how far these findings generalise.
+We compared ways of recognising $16 \times 16$ faces under an identity-disjoint protocol on a 708-identity dataset of East and Southeast Asian faces. Applying an HR model directly to such inputs lowered linear-probe accuracy from 82.1\% to 44.6\%. In three training runs with the same seed, adding a feature-distillation term to HR-to-LR fine-tuning raised linear-probe accuracy by 3.1 to 3.9 points, a consistent and significant gain. The advantage of distillation over an LR model trained from scratch was not consistent (0.5 to 3.3 points), because the scratch model varied by about 3 points between runs. Distillation also gave the best identity separation and 1:1 verification AUC of the adapted pipelines, while the plain nearest-centroid classifier hid this gain because of the anisotropy of the embedding space. In the controls, a compute-matched scratch model did not catch up, and accuracy tended to rise with the distillation weight. In one run, a randomly initialised student trained with distillation gave the best accuracy (69.7\%), which suggests that the teacher's HR embedding matters more as a target than its weights as a starting point; this needs a schedule-matched control and independent seeds. Near-duplicate images do not explain these results. More seeds, a pretrained teacher, public LR benchmarks and real degradations are needed to establish how far these findings generalise.
 
 % =========================================================================
 % DECLARATIONS (CVIU Guide for Authors)
@@ -483,6 +498,17 @@ During the preparation of this work the authors used Claude (Anthropic) to revis
   R.~Carraro, A.~Briotto, E.~Hysa, M.~Fiorucci, L.~Ballan,
   You only landmark once: Lightweight U-Net face super resolution with YOLO-World landmark heatmaps,
   arXiv preprint arXiv:2605.14166 (2026).
+
+\bibitem{holm1979simple}
+  S.~Holm,
+  A simple sequentially rejective multiple test procedure,
+  Scandinavian Journal of Statistics 6~(2) (1979) 65--70.
+
+\bibitem{wang2017normface}
+  F.~Wang, X.~Xiang, J.~Cheng, A.~L. Yuille,
+  NormFace: $L_2$ hypersphere embedding for face verification,
+  in: Proceedings of the 25th ACM International Conference on Multimedia, 2017, pp. 1041--1049.
+  doi:10.1145/3123266.3123359.
 
 \bibitem{deng2019arcface}
   J.~Deng, J.~Guo, N.~Xue, S.~Zafeiriou,
