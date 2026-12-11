@@ -115,7 +115,7 @@ The Abstract and Conclusion now report the centroid result alongside the probe r
 
 **Response.** New Section 6.3 discusses the teacher's overfitting (about 79% validation accuracy on its own identities in run 3, against near-zero training loss). It explains why a public pretrained teacher could change the conclusions, and lists the teacher as a limitation.
 
-Section 3.2 now gives the teacher's architecture and size: a ResNet-18 body with a 512-d embedding layer, about 24.0 M parameters (12.8 M in the fully connected embedding layer), trained from scratch on the 609 backbone identities only. **[AUTHOR ACTION]** If possible, repeat the distillation with a public ArcFace teacher (`kd_pretrained_teacher` in the analysis README).
+Section 3.2 now gives the teacher's architecture and size: a ResNet-18 body with a 512-d embedding layer, about 24.0 M parameters (12.8 M in the fully connected embedding layer), trained from scratch on the 609 backbone identities only. We did not repeat the experiments with a public pretrained teacher in this round; Section 6.3 and limitation (iii) now state this explicitly.
 
 ### N8. Ethics and data provenance
 
