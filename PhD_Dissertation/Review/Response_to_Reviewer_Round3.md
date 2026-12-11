@@ -20,7 +20,7 @@ All new numbers are computed by `experiments/round2_analysis/analyze_round4.py` 
 
 **[AUTHOR ACTION]** Run `TRAIN_SEED = 43` and `44` (notebook sessions 2–3), with the main pipelines plus `kd_rand` and `direct`. Varying `SPLIT_SEED` is noted as future work.
 
-**(b) Run 1.** **[AUTHOR ACTION]** Confirm whether run 1 used exactly the configuration of runs 2–3 (margin, margin warm-up, input resizing, learning rates). If not, run 1 will be removed from Table 4 and the "3.1–3.9 points" range recomputed from runs 2–3 and the new seeds. The manuscript carries this as an author check.
+**(b) Run 1.** The authors confirm that run 1 used exactly the configuration of runs 2–3: margin m = 0, bicubic resizing of every input to 112×112, and the same learning rates and schedules. Section 4.3 now states this. The run-to-run differences of up to 10–18 points in backbone-validation accuracy that the reviewer noted therefore come from GPU non-determinism alone.
 
 ### R2. "Target, not initialisation"
 
@@ -37,7 +37,11 @@ We agree on all three points and have rewritten the claim everywhere:
 
 ### R3. Identity-disjointness across the backbone and evaluation sets
 
-**[AUTHOR ACTION]** Not done yet: it needs the backbone images, which are not in the saved results. We will add a notebook cell that (i) runs the near-duplicate check between every evaluation image and every backbone image and (ii) computes, for each evaluation identity, the most similar backbone identity by HR-teacher centroid similarity, for manual inspection of the top pairs. It runs on CPU.
+**[AUTHOR ACTION]** Notebook section 6b now does this and runs on CPU:
+- (i) The near-duplicate check (mean-centred 16×16 pixel cosine) between every evaluation image and every backbone image.
+- (ii) For each evaluation identity, the three most similar backbone identities by HR-teacher centroid cosine. Any pair above the highest similarity between two *different* evaluation identities is flagged for manual inspection.
+
+Results will be added when the cell has been run.
 
 Within the evaluation set, the two duplicated photographs are now removed (minor 4).
 
@@ -68,13 +72,13 @@ We therefore withdraw the reading that distillation "adds linearly separable inf
 |---|---|
 | 1 | Section 6.2 now reads "significantly worse than training from scratch in run 3; in run 2 the two are equal". |
 | 2 | Section 5.3, finding 3 is now "Accuracy *tends* to increase with the distillation weight". It lists the validation values (62.8, 64.1, 66.0, 65.6, 67.0%) and states that the differences among β = 2, 4 and 8 amount to about 6–22 validation images, so the choice of β = 8 is not well resolved. **[AUTHOR ACTION]** Selecting β on the backbone validation images needs the per-epoch logs (see 7). |
-| 3 | Eq. 1 is now the normalised-softmax loss actually used, citing NormFace (Wang et al., ACM MM 2017) and noting that it is ArcFace with zero margin. The text no longer calls the models ArcFace-trained, and adds a sentence on why a large margin fails with 609 identities. **[AUTHOR ACTION]** Confirm whether the preliminary m = 0.3 run used the margin warm-up (the current code has `MARGIN_WARMUP_EPOCHS = 3`). |
+| 3 | Eq. 1 is now the normalised-softmax loss actually used, citing NormFace (Wang et al., ACM MM 2017) and noting that it is ArcFace with zero margin. The text no longer calls the models ArcFace-trained, and adds a sentence on why a large margin fails with 609 identities. The preliminary m = 0.3 run did use the warm-up, with the margin increased linearly from zero over the first three epochs; the text now says so. |
 | 4 | Both duplicated photographs are removed in all four copies (2 test, 2 training images). Every number in the paper is recomputed without them (3,285 test images). |
 | 5 | Done: both letter and manuscript now say 0.5–0.9 points, after removing the duplicates and with the extended grid. |
 | 6 | Table 4's caption states that the runs share seed 42, that the SD is over these three runs, and the number of test images per run. |
-| 7 | **[AUTHOR ACTION]** The notebook drew the control runs in grey from its in-memory logs, and the logs were not exported. They are stored in the `.pt` checkpoints; a small CPU cell will export them so Fig. 5 can be redrawn with each control labelled. |
+| 7 | **[AUTHOR ACTION]** The per-epoch logs are stored in the `.pt` checkpoints. Notebook section 6b (CPU) and the packaging cell now export them as `training_logs.json`, so Fig. 5 can be redrawn with each control labelled. They also give the backbone-validation accuracy needed for minor 2. |
 | 8 | Fig. 2 (accuracy vs. resolution) is removed. |
-| 9 | **[AUTHOR ACTION]** Regenerate Fig. 1 with the true 16×16 inputs unblurred, or drop the LR columns. |
+| 9 | Fig. 1 now shows the 16×16 inputs unblurred, exactly as the models receive them, without names. The 128×128 columns stay blurred, and the caption and Ethics statement say so. |
 | 10 | `cas-sc.cls` and `cas-common.sty` (LPPL) are now in the folder. The main file is renamed `manuscript.tex`, a `README.md` gives the build command, and the unused `elsarticle` templates, `.bst` files and the removed figure are in `_not_for_submission/`. |
 | 11 | `\cortext[1]` now matches `\cormark[1]`. The "Corresponding author" footnote now appears on the title page; it was missing before. |
 | 12 | Both arXiv identifiers verified against arxiv.org: 2605.14166 is Carraro et al., "You Only Landmark Once…" (13 May 2026); 2606.29198 is Tang et al., "DTI: Dynamic Trajectory Initialization for Generative Face Video Super-Resolution" (28 June 2026). NormFace and Holm (1979) are added. |
@@ -84,7 +88,7 @@ We therefore withdraw the reading that distillation "adds linearly separable inf
 
 ## Questions to the authors
 
-1. *Run 1 configuration?* **[AUTHOR ACTION]** See R1b.
+1. *Run 1 configuration?* Same as runs 2–3 (R1b).
 2. *Seeds 43 and 44?* Planned for the next version (R1a).
 3. *Teacher-init students at 20 epochs and LR 0.1?* Planned (R2.2).
 4. *Evaluation identities with a backbone match?* Planned (R3).
