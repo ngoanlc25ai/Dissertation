@@ -78,3 +78,8 @@ images above):
     python analyze_round4.py DATA_ROOT EVAL_SPLIT_CSV --out results_round4_leak/run3_C --exclude-img $(cat results_round4_leak/excluded_img_ids.txt)
 
 `mcnemar_holm.csv` there gives the same 15 tests on the reduced set, with the earlier adjusted p-values beside them.
+
+**Independent seed 43 (reviewer R1a).** `results_round4/run_s43/` and `results_round4_leak/run_s43_C/` hold the same
+analysis for the run with `TRAIN_SEED = 43` (teacher, direct, fine-tuning, distillation, random-init distillation and
+the CodeFormer restoration baseline, `restore_codeformer`). `mcnemar_holm_20.csv` adds its five tests to the earlier
+fifteen and Holm-adjusts all twenty.
