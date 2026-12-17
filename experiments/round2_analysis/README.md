@@ -83,3 +83,6 @@ images above):
 analysis for the run with `TRAIN_SEED = 43` (teacher, direct, fine-tuning, distillation, random-init distillation and
 the CodeFormer restoration baseline, `restore_codeformer`). `mcnemar_holm_20.csv` adds its five tests to the earlier
 fifteen and Holm-adjusts all twenty.
+
+**Independent seed 44.** `run_s44/` and `run_s44_C/` hold the same analysis for `TRAIN_SEED = 44`.
+`mcnemar_holm_25.csv` adds its five tests and Holm-adjusts all 25; this is the family used in the paper.
