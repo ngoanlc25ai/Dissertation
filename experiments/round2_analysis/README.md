@@ -67,3 +67,26 @@ with the two duplicated photographs removed (`--exclude-img 62200 65731 65633 62
 (ROC AUC, TAR@FAR), the separation d', and a nearest-centroid classifier on whitened embeddings.
 `analyze.py` is unchanged, so the round-3 numbers remain reproducible. Outputs: `results_round4/`
 (`mcnemar_holm.csv` lists all McNemar tests with Holm-adjusted p-values).
+
+**Overlap with the backbone identities (reviewer R3).** Notebook section 6b compares every evaluation image with
+every backbone image and every evaluation identity's HR-teacher centroid with every backbone identity's; its output
+(`round4/cross_split_*.csv`) contains identity names and is not committed. Two evaluation identities turned out to be
+backbone identities under another spelling. `results_round4_leak/` repeats the analysis without them and without every
+other evaluation image within pixel cosine 0.99 of a backbone image (`excluded_img_ids.txt`, which also holds the four
+images above):
+
+    python analyze_round4.py DATA_ROOT EVAL_SPLIT_CSV --out results_round4_leak/run3_C --exclude-img $(cat results_round4_leak/excluded_img_ids.txt)
+
+`mcnemar_holm.csv` there gives the same 15 tests on the reduced set, with the earlier adjusted p-values beside them.
+
+**Independent seed 43 (reviewer R1a).** `results_round4/run_s43/` and `results_round4_leak/run_s43_C/` hold the same
+analysis for the run with `TRAIN_SEED = 43` (teacher, direct, fine-tuning, distillation, random-init distillation and
+the CodeFormer restoration baseline, `restore_codeformer`). `mcnemar_holm_20.csv` adds its five tests to the earlier
+fifteen and Holm-adjusts all twenty.
+
+**Independent seed 44.** `run_s44/` and `run_s44_C/` hold the same analysis for `TRAIN_SEED = 44`.
+`mcnemar_holm_25.csv` adds its five tests and Holm-adjusts all 25; this is the family used in the paper.
+
+**Schedule-matched control (reviewer R2.2).** `run3_sched/` and `run3_sched_C/` hold `finetune_sched20` and `kd_sched20`
+(teacher-initialised, 20 epochs at learning rate 0.1), trained in a later session from the run-3 teacher.
+`mcnemar_holm_29.csv` adds their four tests and Holm-adjusts all 29; this is the family used in the paper.
