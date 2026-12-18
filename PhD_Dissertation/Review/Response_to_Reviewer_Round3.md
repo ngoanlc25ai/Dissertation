@@ -4,11 +4,11 @@
 **Target journal:** Computer Vision and Image Understanding (CVIU), research article
 **Revised source:** `PhD_Dissertation/manuscript.tex` (renamed from `elsarticle-template-num.tex`; builds with `latexmk -pdf manuscript.tex`)
 
-> **Status of this draft (internal).** This revision does everything that needs no new training: all numbers are recomputed from the saved embeddings with the extended probe grid and without the duplicated photographs, the verification and embedding analyses are added, the multiple tests are Holm-corrected, the claims are reworded, and the build and formatting comments are addressed. Seeds 43 and 44 (R1a), the schedule-matched control (R2.2) and the restoration baseline (R5) have since been run and are included. Still open: the second axis of R5 and the institutional ethics determination (R6). They are marked **[AUTHOR ACTION]** here and in red in the PDF.
+> **Summary of this revision.** We added two independent training seeds (R1a), a schedule-matched 2×2 control of initialisation and distillation target (R2.2), a check for identity overlap between the backbone and evaluation sets (R3), embedding and verification analyses (R4), the restoration baseline (R5) and Holm correction over all 29 tests. Two items remain open: the second axis of R5, on which we ask for the reviewer's view below, and the institutional ethics determination (R6), which is in progress.
 
 We thank the reviewer for a third careful report, and for recognising the changes of the last round. The reviewer is right that the three "runs" share one seed, that the new claim about initialisation was stated too strongly, and that several cheap analyses were missing. We have done the analyses and toned down the claims now, and set out below what still needs GPU time.
 
-All new numbers are computed by `experiments/round2_analysis/analyze_round4.py` from the saved embeddings of runs 2 and 3; its outputs are in `experiments/round2_analysis/results_round4/`.
+All new numbers are computed by `experiments/round2_analysis/analyze_round4.py` from the saved embeddings of runs 2 and 3, the two independent-seed runs and the schedule-matched controls; its outputs are in `experiments/round2_analysis/results_round4/` and `results_round4_leak/`.
 
 ---
 
@@ -90,11 +90,17 @@ We therefore withdraw the reading that distillation "adds linearly separable inf
 
 **Restoration baseline (new, Section 5.4).** In the seed-43 and seed-44 runs, each 16×16 evaluation image was upsampled to 512×512, restored with CodeFormer (official code and weights, w = 0.5), downsampled to 128×128 and embedded by that run's HR teacher. Linear probe: 46.6% and 47.1%, against 46.6% and 44.9% for the HR teacher on the bicubic input (unadjusted p = 1.00 and 0.023). That is at most 2.2 points of gain, and 19–21 points below distillation. Restoration helps the plain centroid (37.4/36.5% vs. 26.8/25.3%) and the AUC (0.695 vs. 0.654/0.666), but every adapted pipeline is far ahead. Limitation (viii) now says that only one pretrained restoration model at one fidelity weight was tested.
 
-**[AUTHOR ACTION]** For the additional axis, the authors will choose between (a) a public pretrained teacher (the reviewer's preference), (b) a second resolution and (c) TinyFace.
+**Additional axis (not yet in this revision).** We have not yet added one of (a)–(c), and we would value the reviewer's view before choosing.
+
+- **(a) A public pretrained teacher.** We see it as the most natural next step after R2.2, since the teacher's target is what helps. The public face models we know of are trained on web-scale celebrity datasets (e.g. MS1MV2, WebFace). Our evaluation identities are East and Southeast Asian actors and singers, and some of them may be in those datasets. A teacher that has seen evaluation identities would break the identity-disjoint protocol, which is the core of this study. Limitation (iii) now says so.
+- **(b) A second resolution.** This is what we plan to run next, at 8×8 with the run-3 teacher, using the main pipelines and the random-init student. It keeps the protocol intact and tests whether the target-versus-initialisation result holds at a harder resolution.
+- **(c) TinyFace.** It uses its own open-set protocol, so we leave it for future work (limitation (i)).
+
+We would welcome the reviewer's view on whether (b) at 8×8 would meet this request, or whether (a) is still preferred given the overlap issue.
 
 ### R6. Ethics
 
-**[AUTHOR ACTION]** The authors are requesting a determination from the institution's ethics committee and will state it, together with the applicable data-protection basis, in the Ethics statement.
+**In progress.** The authors, with the supervising professor, are requesting a determination from the institution's ethics committee and will state it, together with the applicable data-protection basis, in the Ethics statement.
 
 ---
 
