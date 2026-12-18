@@ -1,0 +1,17 @@
+run,pipe,new_excl,n_new,kept,n_kept,p
+run3,direct_lr,65.8,11,66.7,67,0.5
+run3,finetune,63.6,11,63.7,67,0.796
+run3,kd,66.9,11,67.2,67,0.61
+run3,hr_teacher128,84.0,11,81.5,67,0.393
+run2,direct_lr,62.5,11,63.8,67,0.709
+run2,finetune,61.2,11,64.3,67,0.204
+run2,kd,64.9,11,67.3,67,0.298
+run2,hr_teacher128,80.2,11,80.2,67,0.672
+seed43,direct_lr,60.7,11,64.0,67,0.263
+seed43,finetune,63.3,11,63.5,67,0.556
+seed43,kd,66.3,11,67.5,67,0.417
+seed43,hr_teacher128,78.8,11,80.5,67,0.62
+seed44,direct_lr,65.7,11,64.9,67,0.914
+seed44,finetune,61.4,11,62.4,67,0.61
+seed44,kd,63.8,11,65.8,67,0.405
+seed44,hr_teacher128,80.2,11,80.8,67,0.897
