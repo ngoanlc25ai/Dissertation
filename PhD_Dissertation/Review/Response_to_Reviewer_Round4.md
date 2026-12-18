@@ -94,7 +94,7 @@ Together these contain the three adapted pipelines at a common schedule. The ana
 ## C6. Embedding and verification analysis
 
 1. **Table 7** now has columns for runs 2 and 3 and seeds 43 and 44, for d′, whitened centroid accuracy, AUC and TAR@FAR=10⁻³.
-2. **Uncertainty.** Run 3, bootstrap over identities (200 resamples): [see below].
+2. **Uncertainty.** In run 3, a bootstrap over identities (200 resamples) gives, for distillation minus the better of the two baselines: d′ +0.112, 95% CI [0.083, 0.135]; AUC +0.020, [0.015, 0.025]. Both intervals exclude zero. Section 6.1 reports them.
 3. **Abstract** now says that the true accept rate at FAR = 10⁻³ stays below 10% for every 16×16 pipeline. The Conclusion says the same.
 
 ## Minor comments
