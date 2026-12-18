@@ -86,3 +86,7 @@ fifteen and Holm-adjusts all twenty.
 
 **Independent seed 44.** `run_s44/` and `run_s44_C/` hold the same analysis for `TRAIN_SEED = 44`.
 `mcnemar_holm_25.csv` adds its five tests and Holm-adjusts all 25; this is the family used in the paper.
+
+**Schedule-matched control (reviewer R2.2).** `run3_sched/` and `run3_sched_C/` hold `finetune_sched20` and `kd_sched20`
+(teacher-initialised, 20 epochs at learning rate 0.1), trained in a later session from the run-3 teacher.
+`mcnemar_holm_29.csv` adds their four tests and Holm-adjusts all 29; this is the family used in the paper.

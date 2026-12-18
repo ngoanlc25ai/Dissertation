@@ -4,7 +4,7 @@
 **Target journal:** Computer Vision and Image Understanding (CVIU), research article
 **Revised source:** `PhD_Dissertation/manuscript.tex` (renamed from `elsarticle-template-num.tex`; builds with `latexmk -pdf manuscript.tex`)
 
-> **Status of this draft (internal).** This revision does everything that needs no new training: all numbers are recomputed from the saved embeddings with the extended probe grid and without the duplicated photographs, the verification and embedding analyses are added, the multiple tests are Holm-corrected, the claims are reworded, and the build and formatting comments are addressed. Seeds 43 and 44 (R1a) and the restoration baseline (R5) have since been run and are included. Still open: the schedule-matched control (R2.2), the second axis of R5 and the institutional ethics determination (R6). They are marked **[AUTHOR ACTION]** here and in red in the PDF.
+> **Status of this draft (internal).** This revision does everything that needs no new training: all numbers are recomputed from the saved embeddings with the extended probe grid and without the duplicated photographs, the verification and embedding analyses are added, the multiple tests are Holm-corrected, the claims are reworded, and the build and formatting comments are addressed. Seeds 43 and 44 (R1a), the schedule-matched control (R2.2) and the restoration baseline (R5) have since been run and are included. Still open: the second axis of R5 and the institutional ethics determination (R6). They are marked **[AUTHOR ACTION]** here and in red in the PDF.
 
 We thank the reviewer for a third careful report, and for recognising the changes of the last round. The reviewer is right that the three "runs" share one seed, that the new claim about initialisation was stated too strongly, and that several cheap analyses were missing. We have done the analyses and toned down the claims now, and set out below what still needs GPU time.
 
@@ -43,12 +43,26 @@ We agree on all three points and have rewritten the claim everywhere:
 - **Abstract:** now reports all three runs of the random-init student: it "was the best 16×16 model in all three runs in which it was trained (68.3–69.7%), significantly above the scratch model in all three and above the teacher-initialised student in one".
 - **Highlight 5** no longer mentions it; it now reports the verification result (R4.2).
 - **Section 5.3**, finding 1, is now "Distillation helps even without the teacher initialisation", names the schedule confound (20 epochs at learning rate 0.1 vs. 12 epochs at 0.01) and says the result "does not yet show that the teacher initialisation is unhelpful".
-- **Section 6.2** is rewritten with the seeds 43 and 44. The random-init student beats the scratch model in all three runs (+2.4, +3.7 and +3.0 points, all significant after adjustment). Against the teacher-initialised student it is +1.9 (p_H = 0.068), +0.4 (p_H = 1.00) and +2.6 points (p_H = 0.0048). The paper says that the HR embedding is useful as a target with or without the teacher's weights, that the weights alone (fine-tuning) are not enough, and that only the schedule-matched control can tell whether starting from the teacher's weights helps or hurts.
+- **Section 6.2** is rewritten around the schedule-matched 2×2 design (below). The random-init student is the best 16×16 model in all three runs in which it was trained and beats the scratch model in all three (+2.4, +3.7 and +3.0 points, all significant after adjustment).
 - **Conclusion** says the same and asks for the schedule-matched control.
 
-**Multiple comparisons (R2.3).** We now report Holm-adjusted p-values for all 25 McNemar tests in the paper, including five per independent seed (Tables 4 and 5; full list in `results_round4/mcnemar_holm_25.csv`), and treat adjusted p > 0.05 as not established. After adjustment, distillation vs. fine-tuning is significant in all four runs (1.9×10⁻⁵, 9.7×10⁻⁶, 3.2×10⁻⁸, 5.6×10⁻⁵). Distillation vs. training from scratch is significant in run 2 and with seed 43 (6.0×10⁻⁴ each) but not in run 3 or with seed 44 (1.00 each). β = 1 vs. β = 0 (0.99), β = 8 vs. β = 4 (1.00) and random-init vs. teacher-init distillation in run 3 (0.068) are not significant; the last had adjusted p = 0.045 among the original 15 tests.
+**Multiple comparisons (R2.3).** We now report Holm-adjusted p-values for all 29 McNemar tests in the paper: 15 from runs 2 and 3, five per independent seed and four for the schedule-matched controls (Tables 4 and 5; full list in `results_round4/mcnemar_holm_29.csv`). We treat adjusted p > 0.05 as not established. After adjustment, distillation vs. fine-tuning is significant in all four runs (2.2×10⁻⁵, 1.1×10⁻⁵, 3.7×10⁻⁸, 6.7×10⁻⁵). The 12-epoch distillation student vs. training from scratch is significant in run 2 and with seed 43 (7.5×10⁻⁴ each) but not in run 3 or with seed 44 (1.00 each). At a matched schedule, distillation beats scratch (0.019) and teacher-initialised fine-tuning (0.028). β = 1 vs. β = 0 (1.00), β = 8 vs. β = 4 (1.00) and every comparison of initialisation alone (1.00) are not significant.
 
-**[AUTHOR ACTION]** Schedule-matched control (R2.2): teacher-initialised fine-tuning and distillation trained for 20 epochs at learning rate 0.1. The random-init student has been repeated with seeds 43 and 44 (above).
+**Schedule-matched control (R2.2, new).** We trained teacher-initialised fine-tuning and distillation with the scratch schedule (20 epochs, learning rate 0.1), from the saved run-3 teacher. With the scratch model and the random-init student, they form a 2×2 design (initialisation × target) at one schedule (Section 5.3, Table 5):
+
+| Linear probe (%), run 3 | No distillation | Distillation |
+|---|---|---|
+| Random initialisation | 67.3 | 69.7 |
+| Teacher initialisation | 67.4 | 69.7 |
+
+- **Initialisation has no effect:** +0.1 points without distillation, 0.0 with it (Holm-adjusted p = 1.00 for both).
+- **The distillation target adds 2.3–2.4 points:** p = 0.019 from random initialisation, 0.028 from the teacher.
+- **Fine-tuning's deficit was a schedule artefact:** it reaches 64.5% with 12 epochs at 0.01 but 67.4% with the scratch schedule. The 12-epoch distillation student also gains 1.9 points with the longer schedule (p = 0.065).
+- **What changes in the paper:**
+  - Section 5.3 adds two findings: "the gain comes from the distillation target, not from the teacher initialisation" and "the deficit of fine-tuning comes from its schedule".
+  - Section 6.2 is rewritten around them.
+  - The abstract, highlights and conclusion now say that the teacher helps through its HR embedding as a target, not through its weights.
+  - Limitation (vii) notes that the two schedule-matched teacher-initialised students were trained once.
 
 ### R3. Identity-disjointness across the backbone and evaluation sets
 
@@ -57,7 +71,7 @@ We thank the reviewer for this request: the check found a real problem. Results 
 - **(i) Image level.** Every one of the 16,418 evaluation images was compared with every one of the 124,534 backbone images (mean-centred 16×16 pixel cosine). For 231 evaluation images (1.4%) the nearest backbone image exceeds 0.99 (227 exceed 0.999). They belong to five evaluation identities.
 - **(ii) Identity level.** For each evaluation identity, the HR-teacher centroid was compared with every backbone identity's. 11 pairs (10 evaluation identities) are more similar than the evaluation identity's most similar other evaluation identity.
 - **Two evaluation identities are backbone identities under another name.** One is filed under a romanised stage name in the evaluation set and under the Sino-Vietnamese reading of the same name in the backbone set (centroid cosine 0.90; 159 of 239 images above 0.99). The other has given and family names in reverse order (0.80). In addition, 54 photographs are filed under one evaluation identity and under a differently named backbone identity (photographs of both people, or labelling errors). The other nine flagged pairs have different names; they were not inspected visually (some may be relatives or look-alikes), and the paper says so.
-- **Effect.** We repeated every analysis of runs 2 and 3 and of both independent-seed runs without the two identities and without every remaining evaluation image above 0.99 to a backbone image (78 identities, 3,185 test images). No linear-probe accuracy of a learned pipeline changes by more than 0.6 points. Of the 25 Holm-adjusted McNemar tests, one changes its verdict at 0.05: random-init vs. teacher-init distillation in run 3 (0.068 → 0.040). The linear-probe ranking is unchanged in all four runs. The overlap therefore explains none of the results, but the Data split no longer states that no evaluation identity appears in the backbone set; it says what was found.
+- **Effect.** We repeated every analysis of runs 2 and 3 (including the schedule-matched controls) and of both independent-seed runs without the two identities and without every remaining evaluation image above 0.99 to a backbone image (78 identities, 3,185 test images). No linear-probe accuracy of a main pipeline changes by more than 0.6 points. Of the 29 Holm-adjusted McNemar tests, three change their verdict at 0.05. All three compare two distillation students that differ only in initialisation or schedule (run 3 random vs. teacher init 0.083 → 0.048; seed 44, 0.0063 → 0.054; 20 vs. 12 epochs 0.065 → 0.038). None of the paper's conclusions rests on them. The ranking of the main pipelines is unchanged. The Data split no longer states that no evaluation identity appears in the backbone set; it says what was found.
 
 Within the evaluation set, the two duplicated photographs are now removed (minor 4).
 
@@ -108,6 +122,6 @@ We therefore withdraw the reading that distillation "adds linearly separable inf
 
 1. *Run 1 configuration?* Same as runs 2–3 (R1b).
 2. *Seeds 43 and 44?* Both are in Table 4 (R1a).
-3. *Teacher-init students at 20 epochs and LR 0.1?* Planned (R2.2).
+3. *Teacher-init students at 20 epochs and LR 0.1?* Done: initialisation has no effect at that schedule; the target adds 2.3–2.4 points (R2.2).
 4. *Evaluation identities with a backbone match?* Two found; results unchanged without them (R3).
 5. *Ranking with C > 10?* Unchanged (R4.1).
