@@ -35,7 +35,13 @@ FIXED = {
     ("direct42_r16", 16): "direct_lr_42ep",
     ("codeformer", 16): "restore_codeformer",
     ("ftsched_r16", 16): "finetune_sched20",      # R2.2: teacher init, 20 epochs at LR 0.1
-    ("kdsched_r16", 16): "kd_sched20",     # CodeFormer-restored 16x16 images embedded by the HR teacher
+    ("kdsched_r16", 16): "kd_sched20",
+    # round 5: 2x2 design at 8x8 (reviewer C4)
+    ("teacher_r128", 8): "hr_direct8",
+    ("direct_r8", 8): "direct_lr_8",
+    ("ftsched_r8", 8): "finetune_sched20_8",
+    ("kdrand_r8", 8): "kd_randinit_8",
+    ("kdsched_r8", 8): "kd_sched20_8",
 }
 COUNTRY = {"Chinese": "China", "Japan": "Japan", "Korea": "Korea", "Thailand": "Thailand"}
 GENDER = {"boys": "male", "girls": "female"}

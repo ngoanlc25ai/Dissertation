@@ -90,3 +90,18 @@ fifteen and Holm-adjusts all twenty.
 **Schedule-matched control (reviewer R2.2).** `run3_sched/` and `run3_sched_C/` hold `finetune_sched20` and `kd_sched20`
 (teacher-initialised, 20 epochs at learning rate 0.1), trained in a later session from the run-3 teacher.
 `mcnemar_holm_29.csv` adds their four tests and Holm-adjusts all 29; this is the family used in the paper.
+
+## Round 5: main evaluation set of 67 identities (reviewer C1)
+
+`results_round5/EXCLUSION_RULE.md` gives the exclusion rule, committed before any result on the reduced set was computed;
+`excluded_img_ids_67.txt` lists the excluded images. Every run is analysed with
+
+    python analyze_round4.py DATA_ROOT EVAL_SPLIT_CSV --out results_round5/RUN --exclude-img $(cat results_round5/excluded_img_ids_67.txt)
+
+`mcnemar_holm_29.csv` holds the 29 tests with 95% confidence intervals of the paired differences (`lo`, `hi`, in points);
+`sensitivity_80_78_67.csv` compares pipeline differences and rankings on 80, 78 and 67 identities;
+`bias_check_excluded_vs_kept.csv` compares per-identity accuracy (on 80 identities) of the 11 newly excluded identities
+with the 67 kept ones (Mann-Whitney).
+
+`r8/` holds the 8x8 2x2 design (reviewer C4) on the same 67 identities; `mcnemar_holm_33.csv` adds its four tests
+and Holm-adjusts all 33 (the family used in the paper; `mcnemar_holm_29.csv` is the earlier 16x16-only family).
