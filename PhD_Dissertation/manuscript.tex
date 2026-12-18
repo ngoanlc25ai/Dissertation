@@ -35,7 +35,7 @@
 
 %% Marker for information that must come from the authors.
 \newif\ifshowauthorchecks
-\showauthorchecksfalse
+\showauthorcheckstrue
 \newcommand{\authorcheck}[1]{%
   \ifshowauthorchecks
     \textcolor{red}{\textbf{[AUTHOR CHECK:} #1\textbf{]}}%
@@ -476,7 +476,7 @@ The authors declare that they have no known competing financial interests or per
 The face images were collected from the web; their copyright belongs to the original owners, and the people shown did not consent to redistribution. The images therefore cannot be shared. The experiment notebook and analysis code are available at https://github.com/ngoanlc25ai/Dissertation (folder \texttt{experiments}). The split files (image identifiers with their identity, country, gender and split) and the trained model weights are available from the corresponding author on reasonable request for research purposes.
 
 \section*{Ethics statement}
-This study uses face images of public figures that the authors collected from publicly accessible web pages. No new data were collected from human participants, and the people shown were not contacted and did not give consent for this use. No ethics committee approval was sought for this study. To limit privacy risks, the images are stored only by the authors and used only for this non-commercial research; they are not redistributed, the identities of the people are not reported, the $128\times128$ sample faces in Fig.~\ref{fig:dataset_samples} are blurred, and only the $16\times16$ versions, which the models receive, are shown unblurred. Face recognition from low-resolution surveillance images can be misused for unlawful identification and tracking of people; the methods studied here should only be deployed in compliance with applicable law and with appropriate oversight.
+This study uses face images of public figures that the authors collected from publicly accessible web pages. No new data were collected from human participants, and the people shown were not contacted and did not give consent for this use. The study was not reviewed by an ethics committee before the data were collected; the authors have since requested a determination from the ethics committee of Ho Chi Minh City Open University. \authorcheck{State the committee's decision (approval or documented exemption, with its reference number) and the applicable data-protection basis (reviewer R6).} To limit privacy risks, the images are stored only by the authors and used only for this non-commercial research; they are not redistributed, the identities of the people are not reported, the $128\times128$ sample faces in Fig.~\ref{fig:dataset_samples} are blurred, and only the $16\times16$ versions, which the models receive, are shown unblurred. Face recognition from low-resolution surveillance images can be misused for unlawful identification and tracking of people; the methods studied here should only be deployed in compliance with applicable law and with appropriate oversight.
 
 \section*{Funding}
 This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
