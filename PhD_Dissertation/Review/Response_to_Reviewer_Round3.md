@@ -4,7 +4,7 @@
 **Target journal:** Computer Vision and Image Understanding (CVIU), research article
 **Revised source:** `PhD_Dissertation/manuscript.tex` (renamed from `elsarticle-template-num.tex`; builds with `latexmk -pdf manuscript.tex`)
 
-> **Status of this draft (internal).** This revision does everything that needs no new training: all numbers are recomputed from the saved embeddings with the extended probe grid and without the duplicated photographs, the verification and embedding analyses are added, the multiple tests are Holm-corrected, the claims are reworded, and the build and formatting comments are addressed. Items that need new training runs (R1a, R2.2, R5), the cross-split identity check (R3), the per-run training logs (minor 7) and the institutional ethics determination (R6) are still open. They are marked **[AUTHOR ACTION]** here and in red in the PDF.
+> **Status of this draft (internal).** This revision does everything that needs no new training: all numbers are recomputed from the saved embeddings with the extended probe grid and without the duplicated photographs, the verification and embedding analyses are added, the multiple tests are Holm-corrected, the claims are reworded, and the build and formatting comments are addressed. Seeds 43 and 44 (R1a), the schedule-matched control (R2.2) and the restoration baseline (R5) have since been run and are included. Still open: the second axis of R5 and the institutional ethics determination (R6). They are marked **[AUTHOR ACTION]** here and in red in the PDF.
 
 We thank the reviewer for a third careful report, and for recognising the changes of the last round. The reviewer is right that the three "runs" share one seed, that the new claim about initialisation was stated too strongly, and that several cheap analyses were missing. We have done the analyses and toned down the claims now, and set out below what still needs GPU time.
 
@@ -18,30 +18,60 @@ All new numbers are computed by `experiments/round2_analysis/analyze_round4.py` 
 
 **(a) Same seed.** We agree. Section 4.3 now states that all three runs use `TRAIN_SEED = 42`, share initialisation, batch order and augmentation, and differ only through non-deterministic GPU kernels, so their spread is a lower bound on the variation between independent seeds. Table 4's caption says the same, and that the standard deviation is over these three runs. We removed the statement that distillation is "possibly less variable than training from scratch". The only conclusion we now draw from the three runs is that distillation is better than fine-tuning; whether it beats training from scratch is explicitly left open.
 
-**[AUTHOR ACTION]** Run `TRAIN_SEED = 43` and `44` (notebook sessions 2–3), with the main pipelines plus `kd_rand` and `direct`. Varying `SPLIT_SEED` is noted as future work.
+**Independent seeds 43 and 44 (new).** We trained the teacher, the three adapted pipelines and the randomly initialised distillation student with `TRAIN_SEED = 43` and `44`, on the same identity split and test images (Section 4.3, Table 4).
+
+| Linear probe (%) | Run 1 | Run 2 | Run 3 | Seed 43 | Seed 44 | Mean ± SD |
+|---|---|---|---|---|---|---|
+| Scratch | 64.8 | 64.3 | 67.3 | 64.6 | 65.8 | 65.3 ± 1.2 |
+| Fine-tuning | 63.4 | 64.5 | 64.5 | 64.0 | 63.0 | 63.9 ± 0.7 |
+| Distillation | 67.3 | 67.6 | 67.8 | 67.9 | 66.1 | 67.3 ± 0.7 |
+
+- **Distillation vs. fine-tuning:** +3.8 and +3.0 points with the new seeds; significant after Holm adjustment in all four runs with saved predictions.
+- **Distillation vs. scratch:** +3.3 points with seed 43 (p_H = 6.0×10⁻⁴) but only +0.3 with seed 44 (p_H = 1.00). It is significant in two of four runs.
+- **What the paper now says:** distillation is better than fine-tuning, and never worse than training from scratch. It does *not* claim that distillation beats training from scratch (Section 5.2, abstract, conclusion).
+- **Embedding and verification:** the results repeat with both seeds (d′ 1.42 and 1.40 vs. at most 1.29; AUC 0.845 and 0.842 vs. at most 0.826).
+- **Overlap check (R3):** both seeds are included, with the same outcome.
+- **Resumed sessions:** both seed runs ran out of host memory during the distillation student and were resumed from the epoch-9 checkpoint (Section 4.3). We traced this to pinned host memory in the batch loader, which the notebook no longer uses.
+
+Varying `SPLIT_SEED` is noted as future work.
 
 **(b) Run 1.** The authors confirm that run 1 used exactly the configuration of runs 2–3: margin m = 0, bicubic resizing of every input to 112×112, and the same learning rates and schedules. Section 4.3 now states this. The run-to-run differences of up to 10–18 points in backbone-validation accuracy that the reviewer noted therefore come from GPU non-determinism alone.
 
 ### R2. "Target, not initialisation"
 
 We agree on all three points and have rewritten the claim everywhere:
-- **Abstract:** "In one run, a randomly initialised student trained with distillation reached the highest accuracy (69.7%); this comparison is confounded with the training schedule and still needs replication."
+- **Abstract:** now reports all three runs of the random-init student: it "was the best 16×16 model in all three runs in which it was trained (68.3–69.7%), significantly above the scratch model in all three and above the teacher-initialised student in one".
 - **Highlight 5** no longer mentions it; it now reports the verification result (R4.2).
 - **Section 5.3**, finding 1, is now "Distillation helps even without the teacher initialisation", names the schedule confound (20 epochs at learning rate 0.1 vs. 12 epochs at 0.01) and says the result "does not yet show that the teacher initialisation is unhelpful".
-- **Section 6.2** presents it as a hypothesis and notes that its Holm-adjusted p-value (0.045) is close to the threshold.
-- **Conclusion** says it "needs a schedule-matched control and independent seeds".
+- **Section 6.2** is rewritten around the schedule-matched 2×2 design (below). The random-init student is the best 16×16 model in all three runs in which it was trained and beats the scratch model in all three (+2.4, +3.7 and +3.0 points, all significant after adjustment).
+- **Conclusion** says the same and asks for the schedule-matched control.
 
-**Multiple comparisons (R2.3).** We now report Holm-adjusted p-values for all 15 McNemar tests in the paper (Tables 4 and 5; full list in `results_round4/mcnemar_holm.csv`), and treat adjusted p > 0.05 as not established. After adjustment, distillation vs. fine-tuning stays significant in both runs (5.9×10⁻⁶ and 1.2×10⁻⁵); distillation vs. training from scratch is significant in run 2 (3.4×10⁻⁴) but not in run 3 (1.00); β = 1 vs. β = 0 (0.62) and β = 8 vs. β = 4 (1.00) are not significant.
+**Multiple comparisons (R2.3).** We now report Holm-adjusted p-values for all 29 McNemar tests in the paper: 15 from runs 2 and 3, five per independent seed and four for the schedule-matched controls (Tables 4 and 5; full list in `results_round4/mcnemar_holm_29.csv`). We treat adjusted p > 0.05 as not established. After adjustment, distillation vs. fine-tuning is significant in all four runs (2.2×10⁻⁵, 1.1×10⁻⁵, 3.7×10⁻⁸, 6.7×10⁻⁵). The 12-epoch distillation student vs. training from scratch is significant in run 2 and with seed 43 (7.5×10⁻⁴ each) but not in run 3 or with seed 44 (1.00 each). At a matched schedule, distillation beats scratch (0.019) and teacher-initialised fine-tuning (0.028). β = 1 vs. β = 0 (1.00), β = 8 vs. β = 4 (1.00) and every comparison of initialisation alone (1.00) are not significant.
 
-**[AUTHOR ACTION]** Schedule-matched control (R2.2): teacher-initialised fine-tuning and distillation trained for 20 epochs at learning rate 0.1, and the random-init student repeated over the new seeds.
+**Schedule-matched control (R2.2, new).** We trained teacher-initialised fine-tuning and distillation with the scratch schedule (20 epochs, learning rate 0.1), from the saved run-3 teacher. With the scratch model and the random-init student, they form a 2×2 design (initialisation × target) at one schedule (Section 5.3, Table 5):
+
+| Linear probe (%), run 3 | No distillation | Distillation |
+|---|---|---|
+| Random initialisation | 67.3 | 69.7 |
+| Teacher initialisation | 67.4 | 69.7 |
+
+- **Initialisation has no effect:** +0.1 points without distillation, 0.0 with it (Holm-adjusted p = 1.00 for both).
+- **The distillation target adds 2.3–2.4 points:** p = 0.019 from random initialisation, 0.028 from the teacher.
+- **Fine-tuning's deficit was a schedule artefact:** it reaches 64.5% with 12 epochs at 0.01 but 67.4% with the scratch schedule. The 12-epoch distillation student also gains 1.9 points with the longer schedule (p = 0.065).
+- **What changes in the paper:**
+  - Section 5.3 adds two findings: "the gain comes from the distillation target, not from the teacher initialisation" and "the deficit of fine-tuning comes from its schedule".
+  - Section 6.2 is rewritten around them.
+  - The abstract, highlights and conclusion now say that the teacher helps through its HR embedding as a target, not through its weights.
+  - Limitation (vii) notes that the two schedule-matched teacher-initialised students were trained once.
 
 ### R3. Identity-disjointness across the backbone and evaluation sets
 
-**[AUTHOR ACTION]** Notebook section 6b now does this and runs on CPU:
-- (i) The near-duplicate check (mean-centred 16×16 pixel cosine) between every evaluation image and every backbone image.
-- (ii) For each evaluation identity, the three most similar backbone identities by HR-teacher centroid cosine. Any pair above the highest similarity between two *different* evaluation identities is flagged for manual inspection.
+We thank the reviewer for this request: the check found a real problem. Results are in the new paragraph "Overlap between the evaluation and backbone identities" (Section 5.7), the Data split and `experiments/round2_analysis/results_round4_leak/`.
 
-Results will be added when the cell has been run.
+- **(i) Image level.** Every one of the 16,418 evaluation images was compared with every one of the 124,534 backbone images (mean-centred 16×16 pixel cosine). For 231 evaluation images (1.4%) the nearest backbone image exceeds 0.99 (227 exceed 0.999). They belong to five evaluation identities.
+- **(ii) Identity level.** For each evaluation identity, the HR-teacher centroid was compared with every backbone identity's. 11 pairs (10 evaluation identities) are more similar than the evaluation identity's most similar other evaluation identity.
+- **Two evaluation identities are backbone identities under another name.** One is filed under a romanised stage name in the evaluation set and under the Sino-Vietnamese reading of the same name in the backbone set (centroid cosine 0.90; 159 of 239 images above 0.99). The other has given and family names in reverse order (0.80). In addition, 54 photographs are filed under one evaluation identity and under a differently named backbone identity (photographs of both people, or labelling errors). The other nine flagged pairs have different names; they were not inspected visually (some may be relatives or look-alikes), and the paper says so.
+- **Effect.** We repeated every analysis of runs 2 and 3 (including the schedule-matched controls) and of both independent-seed runs without the two identities and without every remaining evaluation image above 0.99 to a backbone image (78 identities, 3,185 test images). No linear-probe accuracy of a main pipeline changes by more than 0.6 points. Of the 29 Holm-adjusted McNemar tests, three change their verdict at 0.05. All three compare two distillation students that differ only in initialisation or schedule (run 3 random vs. teacher init 0.083 → 0.048; seed 44, 0.0063 → 0.054; 20 vs. 12 epochs 0.065 → 0.038). None of the paper's conclusions rests on them. The ranking of the main pipelines is unchanged. The Data split no longer states that no evaluation identity appears in the backbone set; it says what was found.
 
 Within the evaluation set, the two duplicated photographs are now removed (minor 4).
 
@@ -58,7 +88,9 @@ We therefore withdraw the reading that distillation "adds linearly separable inf
 
 ### R5. Breadth
 
-**[AUTHOR ACTION]** The restoration baseline (notebook section 8c) is ready and will be run as soon as GPU quota allows. For the additional axis, the authors will choose between (a) a public pretrained teacher (the reviewer's preference), (b) a second resolution and (c) TinyFace.
+**Restoration baseline (new, Section 5.4).** In the seed-43 and seed-44 runs, each 16×16 evaluation image was upsampled to 512×512, restored with CodeFormer (official code and weights, w = 0.5), downsampled to 128×128 and embedded by that run's HR teacher. Linear probe: 46.6% and 47.1%, against 46.6% and 44.9% for the HR teacher on the bicubic input (unadjusted p = 1.00 and 0.023). That is at most 2.2 points of gain, and 19–21 points below distillation. Restoration helps the plain centroid (37.4/36.5% vs. 26.8/25.3%) and the AUC (0.695 vs. 0.654/0.666), but every adapted pipeline is far ahead. Limitation (viii) now says that only one pretrained restoration model at one fidelity weight was tested.
+
+**[AUTHOR ACTION]** For the additional axis, the authors will choose between (a) a public pretrained teacher (the reviewer's preference), (b) a second resolution and (c) TinyFace.
 
 ### R6. Ethics
 
@@ -71,12 +103,12 @@ We therefore withdraw the reading that distillation "adds linearly separable inf
 | # | Response |
 |---|---|
 | 1 | Section 6.2 now reads "significantly worse than training from scratch in run 3; in run 2 the two are equal". |
-| 2 | Section 5.3, finding 3 is now "Accuracy *tends* to increase with the distillation weight". It lists the validation values (62.8, 64.1, 66.0, 65.6, 67.0%) and states that the differences among β = 2, 4 and 8 amount to about 6–22 validation images, so the choice of β = 8 is not well resolved. **[AUTHOR ACTION]** Selecting β on the backbone validation images needs the per-epoch logs (see 7). |
+| 2 | Section 5.3, finding 3 is now "Accuracy *tends* to increase with the distillation weight". The validation split of the evaluation identities selects β = 8 (62.8, 64.1, 66.0, 65.6, 67.0% for β = 0, 1, 2, 4, 8). As requested, β is now also selected on the held-out validation images of the 609 backbone identities, which share no identity with the evaluation set: 61.5, 63.1, 62.9, 63.8, 63.2% after 12 epochs, so this rule selects β = 4 (new Fig. 5c). Every β > 0 is above fine-tuning by both rules, but they disagree on the best value, and the differences among β ≥ 1 are at most 11 of 1,218 images. The text now says that any β between 1 and 8 helps, not that one value is best. |
 | 3 | Eq. 1 is now the normalised-softmax loss actually used, citing NormFace (Wang et al., ACM MM 2017) and noting that it is ArcFace with zero margin. The text no longer calls the models ArcFace-trained, and adds a sentence on why a large margin fails with 609 identities. The preliminary m = 0.3 run did use the warm-up, with the margin increased linearly from zero over the first three epochs; the text now says so. |
 | 4 | Both duplicated photographs are removed in all four copies (2 test, 2 training images). Every number in the paper is recomputed without them (3,285 test images). |
 | 5 | Done: both letter and manuscript now say 0.5–0.9 points, after removing the duplicates and with the extended grid. |
 | 6 | Table 4's caption states that the runs share seed 42, that the SD is over these three runs, and the number of test images per run. |
-| 7 | **[AUTHOR ACTION]** The per-epoch logs are stored in the `.pt` checkpoints. Notebook section 6b (CPU) and the packaging cell now export them as `training_logs.json`, so Fig. 5 can be redrawn with each control labelled. They also give the backbone-validation accuracy needed for minor 2. |
+| 7 | Fig. 5 is redrawn from the per-epoch logs of all nine models of run 3, exported from the checkpoints. Every control is now labelled: dashed lines show the compute-matched direct model (42 epochs) and the randomly initialised distillation student, and the new panel (c) shows the β sweep. The text gives the exact epoch-12 values instead of values read from the plot. |
 | 8 | Fig. 2 (accuracy vs. resolution) is removed. |
 | 9 | Fig. 1 now shows the 16×16 inputs unblurred, exactly as the models receive them, without names. The 128×128 columns stay blurred, and the caption and Ethics statement say so. |
 | 10 | `cas-sc.cls` and `cas-common.sty` (LPPL) are now in the folder. The main file is renamed `manuscript.tex`, a `README.md` gives the build command, and the unused `elsarticle` templates, `.bst` files and the removed figure are in `_not_for_submission/`. |
@@ -89,7 +121,7 @@ We therefore withdraw the reading that distillation "adds linearly separable inf
 ## Questions to the authors
 
 1. *Run 1 configuration?* Same as runs 2–3 (R1b).
-2. *Seeds 43 and 44?* Planned for the next version (R1a).
-3. *Teacher-init students at 20 epochs and LR 0.1?* Planned (R2.2).
-4. *Evaluation identities with a backbone match?* Planned (R3).
+2. *Seeds 43 and 44?* Both are in Table 4 (R1a).
+3. *Teacher-init students at 20 epochs and LR 0.1?* Done: initialisation has no effect at that schedule; the target adds 2.3–2.4 points (R2.2).
+4. *Evaluation identities with a backbone match?* Two found; results unchanged without them (R3).
 5. *Ranking with C > 10?* Unchanged (R4.1).
