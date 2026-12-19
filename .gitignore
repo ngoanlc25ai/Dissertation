@@ -1,0 +1,20 @@
+# PDF files: compiled manuscripts, review notes and other exported documents
+# are shared directly, not kept in the repository.
+*.pdf
+
+# Figures included by manuscript.tex must stay tracked, or the paper will not build.
+!PhD_Dissertation/figures/*.pdf
+
+# LaTeX build outputs
+*.aux
+*.log
+*.out
+*.abs
+*.spl
+*.fls
+*.fdb_latexmk
+*.xdv
+*.synctex.gz
+*.bbl
+*.blg
+*.toc
